@@ -1,0 +1,13 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "data/evals/train.yaml": "686ed3ba79fcabaf60541cbf8e075d1611af21b86da13c4d463f5388a0d69fc5",
+    "data/evals/holdout.yaml": "f5c97125e8441577640a81e6feeb74f931679fb9adc3201763d3a0f302ab4dc8",
+    "data/prompts/meta_optimizer.yaml": "f6b2f30106f44858fc50f9f0191513a0dcf22c77f2c06a33e8536f70e2fe61c3",
+    "evaluator.py": "86b05a8af4373684150880b019ddacf3c1a1dfebe72162046b1093e8fe7eb4df",
+    "loop.py": "fb47ebbce7c4a4f2fb320e7a2d91fe364305f04a1ab4cc84e224b086787c4670",
+    "meta.py": "000f1c4a014c9b1a8c977b589242606f99ec946dd0d21b47d39706d449603ef0",
+    "integrity.py": "91acd7451d29a81a78de302e1e20a3abb9f03bb81beefaac60df517b56c872e7",
+    "prompts.py": "f7b29825a62f30008ac1d77b50d885e28cd18313ae1f8db6ea6b058a76b46a75"
+  }
+}

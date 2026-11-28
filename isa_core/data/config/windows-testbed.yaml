@@ -1,0 +1,63 @@
+# PRIMARY TESTBED — Windows testbed PC
+#   AMD Ryzen 3 PRO 4350GE (4C/8T Zen 2), Radeon Vega iGPU (496 MB carve-out), 16 GB RAM, Windows 11 Pro 26H2
+# Inference: Ollama, CPU (+ optional Vulkan on the iGPU — benchmark both, see platforms/windows/README.md).
+# Task model since 2.8.11 (11-17): the 14B coder, the same model as the refiner (one model in RAM, 9.0 GB of 16 GB).
+# History: 3B Q4 -> 3B Q8 (2.8.4) -> 7B Q4 (11-09) -> 14B Q4 (2.8.11). The phone stays on the 3B (android.yaml).
+backend:
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5-coder:14b-instruct-q4_K_M  # 2.8.11 (the owner 11-17): probe m14b = v547 on the 14B 110/110 vs 7B 1599/1848 (p < 1e-5); 32.5 min per
+                                            # train run vs 16 (7B). Was 7b-instruct-q4_K_M (11-09), 3b-instruct-q8_0 (2.8.4).
+  structured: json_schema
+  timeout_s: 900
+  max_tokens: 768
+agent:
+  max_steps: 8
+tools:
+  python: subprocess
+  shell: false
+  web: true
+evaluator:
+  judge_weight: 0.0       # deterministic checks only: one fewer model call per task on CPU
+paths:
+  state_dir: ~/ISA/state  # local disk (keeps sync churn out of the synced folder)
+  exports_dir: "~/ISA/exports"
+phase2:
+  enabled: true           # the owner approved 2026-10-16 after the unlock (11 clean cycles + drill); still gated by status.phase2_unlocked
+  every: 3                # meta step after every 3 clean task cycles (v2.8.8: counted in status.json across jobs; before: cycle 3 of each job)
+loop:
+  # v2.6.0 (Fable 2026-10-25, refiner ceiling: v258 pooled 0.510 = v113, no_candidate 13/28 cycles): rewrite mode
+  # with the 7B reflection model below. add_only 1 / focus 1 were the 3B regime (2.3.10 / 2.3.16); a 3B refiner
+  # in rewrite mode produced deletion-only edits (v36-v41), a 7B is expected to fix causes (NameError on a
+  # tool output used as a variable: count 4/126, 27/126; readback 14/126). Gate/suite/scoring unchanged.
+  refine_add_only: 0      # rewrite: the refiner may reword, merge or delete rules; the diff is recorded
+  refine_focus: 0         # show 3 failures from distinct groups (rotating) + all error signatures, not one task
+  refine_focus_max_rate: 0.25
+  refine_pool: 4          # last 4 rejected candidates: diff + per-group result (merge what helped)
+  refine_notes: 1         # v2.6.1 (option c, 10-25): tool facts + 2 worked examples from non-suite tasks (refiner only)
+  max_hours: 10           # v2.8.8 (Fable 11-15): 3 of the last 7 iterates were killed by the runner's 12 h cap (an extended candidate
+                          # = 30 more runs x 16 min = 8 h; 14B refiner 17-22 min per call; first meta step on a new task prompt 16
+                          # holdout runs = 3 h), which paused AUTO each time. Worst case after the last budget check: 3 refiner
+                          # attempts (66 min) or the meta generation + one refiner call, so the job ends by ~11.2 h.
+  target_score: 1.0       # the owner 11-08. v2.8.5: compared with the pooled pass rate (>= min_history runs), so 1.0 = never stop early; an iterate ends on patience
+refiner:
+  backend:
+    # v2.6.3 (the owner option 3, 10-27): 14B reflection model. Probe cause1 showed the 3B task model uses a cause-level
+    # rule (suite 0.577 vs 0.484, p=0.0034) that the 7B never wrote in ~20 cycles -> refiner limit. 9.0 GB Q4_K_M on
+    # CPU next to the 3B (~2 GB) in 16 GB RAM: Ollama evicts the 3B while the 14B runs if memory is short.
+    model: qwen2.5-coder:14b-instruct-q4_K_M  # the owner: ollama pull qwen2.5-coder:14b-instruct-q4_K_M (9.0 GB)
+    timeout_s: 3600       # CPU 14B: ~2x the 7B's 160-310 s per call; up to 3 calls per cycle
+promotion:
+  promising_p: 0.40       # Fable 11-11 (suite ceiling, v547 pooled 0.963): at 0.25 a 2-run 30/30 candidate (p 0.31) never got a 3rd run.
+                          # Sim _build\fable5\sim_ceiling.py (real gate code, DE 1.28, history drawn, 1440 reps): all-pass candidate promoted
+                          # 18 -> 82 % (42-run history), 7 -> 92 % (100); null false promotion 0.8 -> 0.3 %, 0.1 -> 0.4 %; null cost 2.8 -> 4.1
+                          # runs; regression rate unchanged. Holdout (meta) 31 -> 78 %, null 0.4 -> 0.8 %. Gate change: #6 count restarts.
+  min_history: 16         # v2.5.0 suite v3 (mid base rates): sim null false-promotion 3.6% at 12 -> 3.0% at 16, 1.9% at 24
+  extend_max_runs: 32     # v2.7.0 sequential extension (Fable 10-28): sim on v258 rates, 106-run history, DE 1.28: null
+                          # false promotion 1.49% -> 1.48%; power +0.07 17% -> 33%, +0.10 35% -> 61%; null cost 3.9 -> 4.7 runs
+  task_harm_alpha: 0.05   # v2.8.9 (Opus 11-16, the owner approved 11-15 20:29 CT): per-task harm veto at promotion. Sim (real gate,
+                          # 2000 hebrew-group probes, DE 1.28): hebrew x0.4 + tr_filter 0.30 promoted 4.3 -> 2.6 %, clean x0.5 lift
+                          # 45.5 -> 42.5 % with the v33 seed test (simveto.py). #6 count restarts (gate change); history key unchanged.
+  extend_group: 1         # v2.8.0 group route (Fable 11-01): the readback family v381-v406 (52/80 vs v380 68/164) was rejected
+                          # 5x at 8 runs (p 0.007-0.17) before v407 passed by 8/8 luck. Sim on v380 rates (82-run history, DE
+                          # 1.28): null 1.50 -> 1.47%, readback-only +0.24 lift 8.8 -> 17.7% (13 -> 26%), +0.07 40 -> 43%, null cost
+                          # 4.3 -> 5.1 runs. #6 count restarts (gate change); history key unchanged (loop.py/config not in it).

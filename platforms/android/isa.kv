@@ -1,0 +1,328 @@
+#:kivy 2.3.1
+# ISA 2.4.1 Android UI: status card + grouped controls + recent jobs (main.py fills the ids every 3 s).
+
+<Btn@Button>:
+    bg: 0.20, 0.24, 0.30, 1
+    background_normal: ''
+    background_down: ''
+    background_color: 0, 0, 0, 0
+    color: 0.93, 0.95, 0.98, 1
+    font_size: sp(13)
+    bold: True
+    size_hint_y: None
+    height: dp(46)
+    canvas.before:
+        Color:
+            rgba: (min(1, self.bg[0] * 1.35), min(1, self.bg[1] * 1.35), min(1, self.bg[2] * 1.35), 1) if self.state == 'down' else self.bg
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+
+<Section@Label>:
+    font_size: sp(11)
+    bold: True
+    color: 0.55, 0.60, 0.68, 1
+    size_hint_y: None
+    height: dp(20)
+    text_size: self.size
+    halign: 'left'
+    valign: 'bottom'
+
+<Dot@Widget>:
+    rgba: 0.55, 0.58, 0.64, 1
+    size_hint: None, None
+    size: dp(12), dp(12)
+    canvas:
+        Color:
+            rgba: self.rgba
+        Ellipse:
+            pos: self.pos
+            size: self.size
+
+<Row@BoxLayout>:
+    key: ''
+    value: '-'
+    size_hint_y: None
+    height: max(dp(20), val.texture_size[1])
+    spacing: dp(8)
+    Label:
+        text: root.key
+        font_size: sp(12)
+        color: 0.55, 0.60, 0.68, 1
+        size_hint_x: None
+        width: dp(74)
+        text_size: self.size
+        halign: 'left'
+        valign: 'top'
+    Label:
+        id: val
+        text: root.value
+        font_size: sp(13)
+        color: 0.90, 0.92, 0.95, 1
+        text_size: self.width, None
+        halign: 'left'
+        valign: 'top'
+
+<ISARoot>:
+    orientation: 'vertical'
+    padding: dp(12), dp(8), dp(12), dp(8)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: 0.08, 0.09, 0.11, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    # -- header ------------------------------------------------------------------------------
+    BoxLayout:
+        size_hint_y: None
+        height: dp(34)
+        spacing: dp(8)
+        Label:
+            text: 'ISA'
+            bold: True
+            font_size: sp(22)
+            color: 0.62, 0.80, 1, 1
+            size_hint_x: None
+            width: self.texture_size[0]
+        Label:
+            text: app.title.replace('ISA ', 'v')
+            font_size: sp(12)
+            color: 0.55, 0.60, 0.68, 1
+            size_hint_x: None
+            width: self.texture_size[0]
+        Label:
+            id: status_label
+            text: ''
+            font_size: sp(12)
+            color: 0.62, 0.80, 1, 1
+            text_size: self.size
+            halign: 'right'
+            valign: 'middle'
+            shorten: True
+
+    # -- status card -------------------------------------------------------------------------
+    BoxLayout:
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(14), dp(12)
+        spacing: dp(5)
+        canvas.before:
+            Color:
+                rgba: 0.14, 0.16, 0.20, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(14)]
+        BoxLayout:
+            size_hint_y: None
+            height: dp(24)
+            spacing: dp(10)
+            AnchorLayout:
+                size_hint_x: None
+                width: dp(12)
+                Dot:
+                    id: svc_dot
+            Label:
+                id: svc_state
+                text: 'not started'
+                font_size: sp(15)
+                bold: True
+                color: 0.95, 0.96, 0.98, 1
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+                shorten: True
+                shorten_from: 'right'
+            Label:
+                id: svc_updated
+                text: ''
+                font_size: sp(11)
+                color: 0.55, 0.60, 0.68, 1
+                size_hint_x: None
+                width: dp(60)
+                text_size: self.size
+                halign: 'right'
+                valign: 'middle'
+        BoxLayout:
+            id: model_box
+            size_hint_y: None
+            height: 0
+            opacity: 0
+            spacing: dp(8)
+            ProgressBar:
+                id: model_bar
+                max: 100
+                value: 0
+            Label:
+                id: model_text
+                text: ''
+                font_size: sp(12)
+                color: 0.90, 0.92, 0.95, 1
+                size_hint_x: None
+                width: dp(110)
+                text_size: self.size
+                halign: 'right'
+                valign: 'middle'
+        Row:
+            id: row_inference
+            key: 'Inference'
+        Row:
+            id: row_power
+            key: 'Power'
+        Row:
+            id: row_runner
+            key: 'Runner'
+        Row:
+            id: row_autopilot
+            key: 'Autopilot'
+        Row:
+            id: row_prompt
+            key: 'Prompt'
+        Row:
+            id: row_link
+            key: 'LAN link'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(30)
+            spacing: dp(8)
+            Label:
+                text: 'Pairing'
+                font_size: sp(12)
+                color: 0.55, 0.60, 0.68, 1
+                size_hint_x: None
+                width: dp(74)
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+            Label:
+                id: code_text
+                text: '-'
+                font_name: 'RobotoMono-Regular.ttf'
+                font_size: sp(19)
+                bold: True
+                color: 0.62, 0.80, 1, 1
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+        Label:
+            id: err_text
+            text: ''
+            opacity: 0
+            font_size: sp(12)
+            color: 0.94, 0.38, 0.38, 1
+            size_hint_y: None
+            height: self.texture_size[1] if self.text else 0
+            text_size: self.width, None
+            halign: 'left'
+
+    # -- controls ----------------------------------------------------------------------------
+    Section:
+        text: 'CONTROLS'
+    GridLayout:
+        cols: 3
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(6)
+        Btn:
+            id: auto_btn
+            text: 'Autopilot: off'
+            on_release: root.toggle_auto()
+        Btn:
+            id: hold_btn
+            text: 'HOLD: off'
+            on_release: root.toggle_hold()
+        Btn:
+            text: 'Cancel'
+            bg: 0.45, 0.16, 0.18, 1
+            on_release: root.cancel()
+
+    Section:
+        text: 'JOBS'
+    GridLayout:
+        cols: 3
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(6)
+        Btn:
+            text: 'Health'
+            on_release: root.queue('health')
+        Btn:
+            text: 'Drill'
+            on_release: root.queue('drill')
+        Btn:
+            text: 'Iterate x1'
+            on_release: root.queue('iterate', ['-n', '1'])
+        Btn:
+            text: 'Bench'
+            on_release: root.queue('bench', ['-n', '3'])
+        Btn:
+            text: 'Eval'
+            on_release: root.queue('eval')
+        Btn:
+            text: 'Export'
+            on_release: root.queue('export')
+
+    Section:
+        text: 'SETUP'
+    GridLayout:
+        cols: 2
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(6)
+        Btn:
+            text: 'Start service'
+            on_release: root.start_service()
+        Btn:
+            text: 'Battery: unrestricted'
+            on_release: root.battery_settings()
+
+    # -- recent jobs -------------------------------------------------------------------------
+    Section:
+        text: 'RECENT'
+    ScrollView:
+        id: scroll_view
+        do_scroll_x: False
+        bar_width: dp(3)
+        canvas.before:
+            Color:
+                rgba: 0.11, 0.12, 0.15, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(10)]
+        Label:
+            id: output_log
+            text: ''
+            markup: True
+            font_size: sp(12)
+            color: 0.86, 0.88, 0.91, 1
+            text_size: self.width, None
+            size_hint_y: None
+            height: self.texture_size[1]
+            padding: dp(10), dp(8)
+
+    # -- probe -------------------------------------------------------------------------------
+    BoxLayout:
+        size_hint_y: None
+        height: dp(46)
+        spacing: dp(6)
+        TextInput:
+            id: task_input
+            hint_text: 'Probe task (queued as run "TASK")'
+            multiline: False
+            font_size: sp(14)
+            padding: dp(10), dp(12)
+            background_color: 0.14, 0.16, 0.20, 1
+            foreground_color: 0.93, 0.95, 0.98, 1
+            hint_text_color: 0.50, 0.54, 0.60, 1
+            cursor_color: 0.62, 0.80, 1, 1
+            on_text_validate: root.run_task()
+        Btn:
+            text: 'Run'
+            size_hint_x: None
+            width: dp(76)
+            on_release: root.run_task()

@@ -1,0 +1,21 @@
+Additional permission under GNU GPL version 3 section 7
+=======================================================
+
+If you modify this Program, or any covered work, by linking or combining
+it with proprietary vendor hardware runtime libraries — including,
+without limitation, a vendor's NPU, GPU or accelerator runtime such as
+Rockchip RKLLM (librkllmrt) provided for use with that vendor's devices
+— the licensors of this Program grant you additional permission to
+convey the resulting work.
+
+Corresponding Source for a non-source form of such a combination shall
+include the source code for the parts of this Program used, but need not
+include source code for the vendor runtime itself when that runtime is
+obtained separately from the vendor or is a System Library as defined in
+the GNU GPL.
+
+This additional permission applies only to those vendor hardware runtime
+libraries. It does not apply to any other proprietary software.
+
+This file is not a substitute for the GNU GPL. The Program remains
+licensed under the GNU General Public License version 3; see LICENSE.

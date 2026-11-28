@@ -1,0 +1,9 @@
+# ISA context pin (v2.3.21). Ollama's OpenAI-compatible endpoint cannot set num_ctx per request, so without
+# a pinned tag the context size comes from OLLAMA_CONTEXT_LENGTH (setup-testbed.ps1 sets 8192; Ollama's own
+# default is 4096). A pinned tag makes runs reproducible whatever the environment says.
+#   ollama create qwen2.5-coder:3b-isa-ctx8k -f Modelfile.isa-3b
+#   ollama show qwen2.5-coder:3b-isa-ctx8k --modelfile     (check: PARAMETER num_ctx 8192)
+# then set backend.model: qwen2.5-coder:3b-isa-ctx8k in windows-testbed.yaml (the model name is part of the
+# history key, so pooled history restarts; do it together with a status reset).
+FROM qwen2.5-coder:3b-instruct-q4_K_M
+PARAMETER num_ctx 8192

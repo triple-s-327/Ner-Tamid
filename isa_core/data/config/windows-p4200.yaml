@@ -1,0 +1,8 @@
+# Windows 11 workstation: Xeon + NVIDIA Quadro P4200 8 GB — Ollama with CUDA.
+# Pascal (compute 6.1) needs NVIDIA driver >= 570 (Ollama GPU docs).
+backend:
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5-coder:7b-instruct-q4_K_M
+  structured: json_schema
+paths:
+  state_dir: ~/ISA/state

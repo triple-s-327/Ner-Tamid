@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# ISA runtime state, logs and results (never commit)
+isa_state/
+state/
+logs/
+exports/
+*.jsonl
+*.log
+*.db
+*.sqlite
+*.sqlite3
+platforms/android/_desktop_state/
+
+# Runner state (queue, done, heartbeat, digests)
+runner/
+heartbeat*.json
+digest.json
+auto-state.json
+
+# Model weights
+*.gguf
+*.rkllm
+*.bin
+*.safetensors
+*.onnx
+!tests/data/*.bin
+
+# Android build outputs and signing material
+*.apk
+*.aab
+*.keystore
+*.jks
+.buildozer/
+platforms/android/bin/
+platforms/android/libs/
+
+# Archives
+*.zip
+*.tgz
+*.tar.gz
+
+# Project-management and chat files kept outside the repo
+HANDOFF*.md
+PROGRESS*.md
+PROJECT-INSTRUCTIONS*.md
+COORDINATION.md
+_to_delete/
+_build/
+Backup-*/
+
+# Sync-client conflict copies
+*Edit conflict*

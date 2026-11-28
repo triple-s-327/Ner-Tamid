@@ -1,0 +1,16 @@
+# ODROID-M1S, 8 GB (RK3566, 4x Cortex-A55, CPU-only) — llama.cpp `llama-server` on the board.
+# 3B for model parity with the Windows testbed and the phone (prompts transfer as-is).
+# RAM is ample; the A55 cores are the limit. If cycles are too slow, switch to the 1.5B model
+# (see platforms/odroid/README.md).
+backend:
+  base_url: http://127.0.0.1:8080/v1
+  model: qwen2.5-coder-3b-instruct-q4_k_m
+  structured: json_schema
+  timeout_s: 1200
+  max_tokens: 768
+agent:
+  max_steps: 8
+evaluator:
+  judge_weight: 0.0
+paths:
+  state_dir: ~/isa/state

@@ -1,0 +1,25 @@
+# v2.6.1 (loop.refine_notes): how the agent's tools behave, with worked examples from tasks that are NOT in
+# the train or holdout suites. Shown to the reflection model only (never to the agent, never scored), so the
+# history key and every evaluation are unchanged. Lines may be copied into a candidate prompt on purpose:
+# they state tool facts, not task answers (test_v261 checks no train/holdout answer literal appears here).
+version: 1
+notes: |
+  Facts about the tools (true for every task):
+  - Each run_python call runs in a NEW Python process. Variables, imports and functions from an earlier call
+    are gone, and the text that list_files, read_file or write_file returned is shown to the agent only: it
+    is never a Python variable. Code that uses a name like files, content or data without creating it in the
+    same call fails with NameError, and repeating that call fails the same way.
+  - run_python starts in the workspace folder, so relative paths reach the files that write_file created.
+  - The fix for such a NameError is to get the data inside the same run_python call (os.listdir('.'),
+    open(path).read()), compute, and print the result there.
+
+  Worked example 1 (another task): "Create one.log and two.log, then report how many .log files exist."
+    failing: list_files -> "one.log two.log"; run_python {"code": "print(len([f for f in files if f.endswith('.log')]))"}
+             -> NameError: name 'files' is not defined (the agent then repeats the call)
+    working: run_python {"code": "import os\nprint(len([f for f in os.listdir('.') if f.endswith('.log')]))"}
+             -> the printed number is the answer, reported exactly as printed.
+  Worked example 2 (another task): "Write the words sun and moon to sky.txt, read it back, report its words."
+    failing: write_file sky.txt; read_file sky.txt; run_python {"code": "print(len(content.split()))"} -> NameError
+    working: run_python {"code": "print(len(open('sky.txt').read().split()))"} -> report the printed value.
+  A rule that fixes the cause says WHY the call fails (new process, tool output is not a variable) and WHAT to
+  do instead (read or list inside the same run_python call); "make sure the variable is defined" does not.

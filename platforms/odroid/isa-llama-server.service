@@ -1,0 +1,18 @@
+# ODROID-M1S: llama.cpp server as a systemd service (CPU).  Install:
+#   sudo cp isa-llama-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now isa-llama-server
+# Edit User=, the binary path and the model path to match your board.
+[Unit]
+Description=llama.cpp server for ISA
+After=network-online.target
+
+[Service]
+User=odroid
+ExecStart=/home/odroid/llama.cpp/build/bin/llama-server \
+  -m /home/odroid/models/qwen2.5-coder-3b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 --port 8080 -c 8192 -t 4 --alias qwen2.5-coder-3b-instruct-q4_k_m
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

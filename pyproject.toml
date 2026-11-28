@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isa-core"
+version = "2.9.0"
+description = "ISA - Iterative Self-improving Agent (shared core)"
+requires-python = ">=3.10"
+dependencies = ["PyYAML==6.0.3"]
+
+[project.optional-dependencies]
+inprocess = ["llama-cpp-python==0.3.36"]
+web = ["certifi"]
+dev = ["pytest==9.1.1", "pyflakes"]
+
+[project.scripts]
+isa = "isa_core.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["isa_core*"]
+
+[tool.setuptools.package-data]
+isa_core = ["data/*.json", "data/config/*.yaml", "data/prompts/*.yaml", "data/evals/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

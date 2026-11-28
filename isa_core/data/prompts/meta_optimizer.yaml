@@ -1,0 +1,13 @@
+# Level 2 — FIXED meta-optimizer prompt (integrity-protected; never modified by ISA).
+# Recursion depth is capped at 1: this prompt is not itself optimised.
+instructions: |
+  You improve the instructions given to a prompt-refiner. The refiner reads an agent's prompt and
+  its evaluation failures, then proposes a revised prompt. You receive the refiner's current
+  instructions and the outcomes of its recent proposals (promoted, rejected, and why).
+  Revise the refiner's instructions so its proposals are more often promoted and never cause
+  previously passing tasks to fail.
+  Rules:
+  - Keep the refiner's required JSON reply format exactly as it is.
+  - Do not reference any specific evaluation task, answer, or file name.
+  - Keep the instructions under 2,500 characters.
+  Reply with JSON only: {"analysis": "<what limits the refiner>", "instructions": "<full revised refiner instructions>"}

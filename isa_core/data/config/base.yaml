@@ -1,0 +1,101 @@
+# ISA base configuration. Platform files in this folder override these values;
+# a user file passed with --config overrides both.
+backend:
+  type: openai_compat            # openai_compat | llama_inprocess
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5-coder:7b-instruct-q4_K_M
+  structured: json_schema        # json_schema | json_object_schema | json_object | none
+  temperature: 0.2
+  top_p: 0.9
+  max_tokens: 1024
+  timeout_s: 300
+  retries: 2
+  seed: random                   # v2.3.11: fresh seed per request = independent eval runs (a fixed int
+                                 # replays the same run, which the binomial gate counted as independent)
+
+agent:
+  max_steps: 10
+  max_history_turns: 12
+  max_obs_chars: 3000
+
+tools:
+  python: subprocess             # subprocess | inprocess | off
+  shell: false                   # run_shell tool; off by default everywhere
+  web: true
+  timeout_s: 30
+  max_output: 8000
+
+evaluator:
+  judge_weight: 0.3              # 0 = deterministic checks only
+
+promotion:                       # Phase 1 gate (instruction #5)
+  method: binomial               # binomial (v2.3, per-task test vs pooled history) | delta (v2.1)
+  repeats: 2                     # runs per evaluation; the active prompt is re-scored every cycle
+  min_history: 4                 # pooled runs of the active prompt needed before a decision
+  max_repeats: 8                 # a promising candidate gets extra runs, up to this many (v2.3.21: 6 -> 8)
+  alpha: 0.01                    # promote: some task better at p < alpha / number of tasks
+  pooled_alpha: 0.005            # v2.3.21: second route - all tasks pooled, significant at this p, no task harmed (0 = off)
+  harm_alpha: 0.05               # reject: any task worse at p < harm_alpha
+  task_harm_alpha: 0             # v2.8.9 per-task harm veto at promotion (train); 0 = off
+  harm_min_runs: 4               # v2.5.0: a harm seen after fewer candidate runs adds runs instead of rejecting (suite v3 sim)
+  promising_p: 0.25              # extend runs while the best task is below this p-value
+  extend_max_runs: 0             # v2.7.0: >0 = stage 2: a candidate still undecided at max_repeats whose pooled pass
+                                 # count beats the history (Fisher p < extend_continue_p, net > 0, no harm) continues in
+                                 # steps of extend_step runs up to this many; 0 = off (windows-testbed: 32)
+  extend_step: 4                 # runs added per extended look
+  extend_continue_p: 0.10        # pooled Fisher p at max_repeats below which the candidate continues
+  extend_futility_p: 0.30        # an extended look with pooled Fisher p above this stops (rejected)
+  extend_alpha: 0.004            # alpha at the final look; interim looks get O'Brien-Fleming spending (loop.obf_alpha)
+  extend_group: 0                # v2.8.0: 1 = group route of the extension: the best group's own Fisher p continues the
+                                 # candidate (< extend_group_continue_p) and promotes it below the OBF-spent alpha / G
+                                 # (extend_group_alpha 0 = alpha / number of groups); 0 = pooled route only (2.7.0)
+  extend_group_continue_p: 0.10  # best-group Fisher p at max_repeats below which the candidate continues
+  extend_group_alpha: 0          # group alpha at the final look; 0 = alpha / number of groups
+  extend_group_futility_p: 0.30  # futility needs the pooled p AND the best-group p above their stop values
+  min_delta: auto                # method delta only: auto = one check on one task
+  max_task_regressions: 0        # method delta only: no task's pass rate may fall by more than half
+
+loop:
+  patience: 4                    # stop after N cycles without a promotion
+  max_hours: 0                   # v2.8.8: >0 = an iterate stops by itself after this many hours (before a cycle or a proposal,
+                                 # and between two evaluation runs; the open candidate stays checkpointed) and ends rc 0,
+                                 # so the next iterate continues; 0 = off. Set it below the runner's job cap (Windows: 12 h)
+  target_score: 0.97             # v2.8.5: compared with the active prompt's POOLED pass rate (>= promotion.min_history runs)
+  refine_retries: 2              # v2.3.8: extra refiner proposals in a cycle when one is unchanged or a duplicate
+  refine_temperatures: [0.7, 1.0]   # refiner temperature for those retries (first try: backend default)
+  refine_add_only: 0             # v2.3.10: >0 = keep the active prompt verbatim; candidate = active + up to N new lines
+  refine_focus: 0                # v2.3.16: >0 = show the refiner only the failures of the N lowest-pass-rate tasks (pooled history)
+  refine_focus_max_rate: 0.5     # v2.3.16: only tasks passing less often than this are focus tasks
+  refine_pool: 0                 # v2.6.0: rewrite mode (refine_add_only 0): show the refiner the last N rejected
+                                 # candidates with their diff and per-group result vs the active prompt (GEPA pool)
+  refine_notes: 0                # v2.6.1: >0 = show the refiner tool facts + worked examples (data/prompts/refiner_notes.yaml)
+
+refiner:                         # v2.6.0: the reflection model (prompt proposals + meta steps). Evaluation always
+  backend: {}                    # runs on `backend` (history key unchanged). Overlay on `backend`: e.g.
+                                 # {model: qwen2.5-coder:7b-instruct-q4_K_M, timeout_s: 1800}; {} = the task model
+
+phase2:                          # bounded recursion (instruction #9)
+  enabled: false                 # also requires status.phase2_unlocked
+  unlock_after_clean_cycles: 10
+  # unlock_after_candidate_cycles: N  # v2.3.15: of those, cycles that evaluated a candidate (default = unlock_after_clean_cycles; instruction #6)
+  every: 5                       # run one meta step every N task cycles
+
+prompts:
+  keep: 30
+
+paths:
+  state_dir: ./isa_state
+
+power:                           # v2.4 (isa_core/power.py): gate unattended jobs on charging/battery/thermal
+  enabled: false                 # desktops: off (no power data); android.yaml turns it on
+  charging:                      # "full": unrestricted while charging (the owner, 2026-10-18)
+    max_thermal: 4               # pause only at Android thermal status CRITICAL (4) or worse
+    profile: {threads: 4, gpu_layers: auto}
+  battery:                       # "permissive": idle + >= 50% (the owner, 2026-10-18)
+    allowed: true                # v2.5.3: false = never run on battery (charging only)
+    min_level: 50
+    resume_level: 55             # hysteresis after a low-battery pause
+    require_idle: true           # screen off
+    allow_power_saver: false
+    max_thermal: 2               # MODERATE; SEVERE (3) and up pauses
+    profile: {threads: 2, gpu_layers: 0}

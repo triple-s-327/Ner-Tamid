@@ -1,0 +1,39 @@
+# Pixel 9a (Tensor G4: 1x X4 + 3x A720 + 4x A520, Mali-G715 MP7, 8 GB) / GrapheneOS APK — v2.4.
+# Inference: llama.cpp llama-server (b11723, bundled in the APK as libllama_server.so) on 127.0.0.1, started by
+# the app's foreground service. Same OpenAI-compatible contract as Windows/ODroid (instruction #3).
+# Accelerators: Vulkan on the Mali GPU (public driver) and the CPU's dotprod/i8mm; the on-device bench picks
+# GPU layers for the charging profile. Not usable from a third-party app on GrapheneOS: the Tensor TPU via
+# AICore (privileged) and LiteRT NPU (Tensor G5/G6 only as of 2026-10). See platforms/android/README.md.
+backend:
+  type: openai_compat
+  base_url: http://127.0.0.1:8080/v1
+  model: qwen2.5-coder-3b-instruct-q4_k_m   # llama-server --alias; part of the history key
+  structured: json_schema
+  timeout_s: 1800                # phone CPU on battery is slow; a cycle must not die on a timeout
+  retries: 2
+  max_tokens: 768                # = windows-testbed
+  context_length: 8192           # llama-server -c (Windows loads 8192; 2026-10-18 health check)
+agent:
+  max_steps: 8                   # = windows-testbed
+tools:
+  python: inprocess              # no subprocess Python on GrapheneOS (guard rail; the app sandbox is the boundary)
+  shell: false
+  web: true
+  timeout_s: 60
+evaluator:
+  judge_weight: 0.0              # deterministic checks only (= windows-testbed)
+loop:                            # Windows lessons (v2.3.10 / 2.3.16 / 2.3.21)
+  refine_add_only: 1
+  refine_focus: 1
+  refine_focus_max_rate: 0.25
+promotion:
+  min_history: 16                # v2.5.0: as on windows-testbed (suite v3 null 3.0% at 16)
+phase2:
+  enabled: true                  # still requires status.phase2_unlocked (instruction #6 met on this device)
+  every: 3                       # < loop.patience (4)
+power:
+  enabled: true
+  battery:
+    allowed: false               # v2.5.3 (the owner, 2026-10-20): phone is off home Wi-Fi by day; run only on the charger at night
+paths:
+  state_dir: ""                  # set by the app to app-private storage

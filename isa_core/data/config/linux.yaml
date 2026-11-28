@@ -1,0 +1,7 @@
+# Generic Linux host with a local llama.cpp server (or Ollama: change base_url to :11434).
+backend:
+  base_url: http://127.0.0.1:8080/v1
+  model: local
+  structured: json_schema
+paths:
+  state_dir: ~/isa/state

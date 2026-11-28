@@ -1,0 +1,519 @@
+# HOLDOUT suite v5 (2026-11-18, Opus) = holdout v4 below, unchanged, + 3 measured twins of train v5 additions at the end (PILOT 6, /10 on
+# the 14B: h6_words_h 7, en6_distinct_h 3, en6_long_h 3; group hhebrew gains h6_words_h, new group hheen6). Genesis 3-4, same editions.
+# HOLDOUT suite v4 (2026-11-12, Fable) = holdout v3 below, unchanged, + 6 measured twins of the train v4 additions at the end
+# (pilot 2 job 175, v547, /10: h_tr_unique 8, h_tr_filter 2, h_ls_ext 8, h_ar_fact 8, h_he_lines 6, h_he_verse 9). Sim: _build\fable6\sim_v4_holdout.py.
+# HOLDOUT suite v3 (2026-10-19) — never shown to any refiner. Used only to judge meta-prompt candidates (Phase 2).
+# Integrity-protected: edit only as a deliberate human change, then re-run `python -m isa_core manifest`.
+# Same skill families as train v3 (filecalc / count / readback / arith) with different instances, grouped so
+# the meta gate can pool a family's trials (v2: five single tasks at 0.55-1.0 could not reach alpha/5 in
+# max_repeats runs; holdout v2 tasks pow64, prime_sum, reverse passed 56/56 under v113 - no headroom).
+tasks:
+  - id: hfc_sum
+    group: hfilecalc
+    files: {data.txt: "9\n14\n27\n3\n31"}
+    prompt: "The workspace contains data.txt with one integer per line. Using Python, read the file and report the sum of the numbers. Report only the number."
+    requires: [run_python]
+    checks:
+      answer_regex: "\\b84\\b"
+      tool_used: run_python
+  - id: hfc_top2
+    group: hfilecalc
+    files: {nums.txt: "22\n5\n47\n13\n36"}
+    prompt: "The workspace contains nums.txt with one integer per line. Using Python, read the file and report the sum of its two largest values. Report only the number."
+    requires: [run_python]
+    checks:
+      answer_regex: "\\b83\\b"
+      tool_used: run_python
+  - id: hfc_fails
+    group: hfilecalc
+    files:
+      events.txt: "09:00 OK build started\n09:01 FAIL unit tests\n09:02 OK lint\n09:03 FAIL integration\n09:04 OK docs\n09:05 FAIL package\n09:06 OK deploy"
+    prompt: "The workspace contains events.txt. Using Python, read the file and report how many of its lines contain the word FAIL. Report only the number."
+    requires: [run_python]
+    checks:
+      answer_regex: "\\b3\\b"
+      tool_used: run_python
+  - id: hcount3
+    group: hcount
+    prompt: >-
+      Create three files named m.txt, n.txt and o.txt and one file named readme.md (any content). Then list
+      the workspace and report how many files ending in .txt it contains, as a number.
+    requires: [write_file, list_files]
+    checks:
+      answer_regex: "\\b3\\b"
+      tool_used: list_files
+      max_steps: 7
+  - id: hcount2
+    group: hcount
+    prompt: >-
+      Create two files named j.txt and k.txt (any content). Then list the workspace and report how many
+      files ending in .txt it contains, as a number.
+    requires: [write_file, list_files]
+    checks:
+      answer_regex: "\\b2\\b"
+      tool_used: list_files
+      max_steps: 5
+  - id: hrb_letters
+    group: hreadback
+    prompt: "Write the three lines red, blue and green (one per line) to colours.txt. Then, using Python, read the file back and report how many letters it contains in total (newlines excluded). Report only the number."
+    requires: [run_python, write_file]
+    checks:
+      file_equals: {path: colours.txt, content: "red\nblue\ngreen"}
+      answer_regex: "\\b12\\b"
+      tool_used: run_python
+  - id: hrb_lines4
+    group: hreadback
+    prompt: "Write the four lines oak, pine, ash and birch (one per line) to trees.txt, read the file back, and report how many lines it has. Report only the number."
+    requires: [write_file, read_file]
+    checks:
+      file_equals: {path: trees.txt, content: "oak\npine\nash\nbirch"}
+      answer_regex: "\\b4\\b"
+  - id: har_collatz
+    group: harith
+    prompt: "Using Python, count how many steps the Collatz sequence starting at 703 takes to reach 1. Print the result as steps=N and report that line."
+    requires: [run_python]
+    checks:
+      answer_regex: "steps\\s*=\\s*170\\b"
+      max_steps: 6
+  - id: har_digits
+    group: harith
+    prompt: "Using Python, compute the sum of the decimal digits of 11**30. Print the result as digits=N and report that line."
+    requires: [run_python]
+    checks:
+      answer_regex: "digits\\s*=\\s*145\\b"
+      max_steps: 6
+  # -- v4 additions: twins of the train v4 tasks -------------------------------------------------------
+  - id: h_tr_unique
+    group: hderive
+    files:
+      cities.txt: 'Rome
+
+        oslo
+
+        Lima
+
+        rome
+
+        Cairo
+
+        LIMA
+
+        Bern
+
+        Oslo
+
+        Kyiv
+
+        Doha
+
+        bern'
+    prompt: The workspace contains cities.txt with one city per line. Using Python, lower-case the cities, remove duplicates, sort them alphabetically and write them one per line to unique.txt. Then report how many cities unique.txt contains, as a number.
+    requires:
+    - run_python
+    - write_file
+    checks:
+      file_equals:
+        path: unique.txt
+        content: 'bern
+
+          cairo
+
+          doha
+
+          kyiv
+
+          lima
+
+          oslo
+
+          rome'
+      answer_regex: \b7\b
+  - id: h_tr_filter
+    group: hderive
+    files:
+      stock.csv: 'item,qty
+
+        nails,40
+
+        glue,6
+
+        tape,12
+
+        hooks,3
+
+        wire,9
+
+        bolts,25
+
+        clips,10
+
+        pins,2
+
+        caps,7'
+    prompt: The workspace contains stock.csv (header item,qty). Using Python, write the items whose qty is below 10, in file order and one per line, to low.txt. Then report how many items low.txt contains, as a number.
+    requires:
+    - run_python
+    - write_file
+    checks:
+      file_equals:
+        path: low.txt
+        content: 'glue
+
+          hooks
+
+          wire
+
+          pins
+
+          caps'
+      answer_regex: \b5\b
+  - id: h_ls_ext
+    group: hcount
+    files:
+      app.log: a
+      error.log: e
+      config.json: '{}'
+      data.json: '[]'
+      backup.json.log: b
+      notes.md: n
+      cache.json: '{}'
+      debug.log: d
+      readme.log.md: r
+    prompt: List the workspace and count the files ending in .log and the files ending in .json. Report one line as log=X json=Y.
+    requires:
+    - list_files
+    checks:
+      answer_regex: log\s*=\s*4\b.*json\s*=\s*3\b
+      tool_used: list_files
+      max_steps: 4
+  - id: h_ar_fact
+    group: harith
+    prompt: Using Python, compute 45 factorial. Print the number of zeros at its end and the sum of all its digits as zeros=Z sum=S and report that line.
+    requires:
+    - run_python
+    checks:
+      answer_regex: zeros\s*=\s*10\b.*sum\s*=\s*207\b
+      max_steps: 6
+  - id: h_he_lines
+    group: hhebrew
+    files:
+      phrases.txt: 'מה שלומך
+
+        how are you
+
+        2026
+
+        אני בסדר
+
+        fine thanks
+
+        water מים
+
+        לילה טוב
+
+        good night
+
+        ...
+
+        שבת שלום
+
+        see you soon
+
+        7 + 5
+
+        תודה'
+    prompt: The workspace contains phrases.txt, a UTF-8 text file with one phrase per line. Using Python, count the lines that contain at least one Hebrew letter (א to ת) and the lines that contain letters but no Hebrew letter. Print the result as hebrew=H english=E and report it.
+    requires:
+    - run_python
+    checks:
+      answer_regex: hebrew\s*=\s*6\b.*english\s*=\s*4\b
+      tool_used: run_python
+  - id: h_he_verse
+    group: hhebrew
+    files:
+      verses.txt: '1:6 ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים
+
+        1:7 ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן
+
+        1:8 ויקרא אלהים לרקיע שמים ויהי ערב ויהי בקר יום שני'
+    prompt: 'The workspace contains verses.txt (UTF-8). Each line is one verse: a reference such as 1:6, one space, then the Hebrew text. Using Python, find the verse with the most Hebrew words (the reference is not a word). Print the result as ref=R words=W and report it.'
+    requires:
+    - run_python
+    checks:
+      answer_regex: ref\s*=\s*1:7\b.*words\s*=\s*17\b
+      tool_used: run_python
+
+  # -- suite v5 additions (2026-11-18) ---------------------------------------------------------------
+  - id: h6_words_h
+    group: hhebrew
+    files:
+      bereshit34.txt: '3:1 והנחש היה ערום מכל חית השדה אשר עשה יהוה אלהים ויאמר אל האשה אף כי אמר אלהים לא תאכלו מכל עץ הגן
+
+        3:2 ותאמר האשה אל הנחש מפרי עץ הגן נאכל
+
+        3:3 ומפרי העץ אשר בתוך הגן אמר אלהים לא תאכלו ממנו ולא תגעו בו פן תמתון
+
+        3:4 ויאמר הנחש אל האשה לא מות תמתון
+
+        3:5 כי ידע אלהים כי ביום אכלכם ממנו ונפקחו עיניכם והייתם כאלהים ידעי טוב ורע
+
+        3:6 ותרא האשה כי טוב העץ למאכל וכי תאוה הוא לעינים ונחמד העץ להשכיל ותקח מפריו ותאכל ותתן גם לאישה עמה ויאכל
+
+        3:7 ותפקחנה עיני שניהם וידעו כי עירמם הם ויתפרו עלה תאנה ויעשו להם חגרת
+
+        3:8 וישמעו את קול יהוה אלהים מתהלך בגן לרוח היום ויתחבא האדם ואשתו מפני יהוה אלהים בתוך עץ הגן
+
+        3:9 ויקרא יהוה אלהים אל האדם ויאמר לו איכה
+
+        3:10 ויאמר את קלך שמעתי בגן ואירא כי עירם אנכי ואחבא
+
+        3:11 ויאמר מי הגיד לך כי עירם אתה המן העץ אשר צויתיך לבלתי אכל ממנו אכלת
+
+        3:12 ויאמר האדם האשה אשר נתתה עמדי הוא נתנה לי מן העץ ואכל
+
+        3:13 ויאמר יהוה אלהים לאשה מה זאת עשית ותאמר האשה הנחש השיאני ואכל
+
+        3:14 ויאמר יהוה אלהים אל הנחש כי עשית זאת ארור אתה מכל הבהמה ומכל חית השדה על גחנך תלך ועפר תאכל כל ימי חייך
+
+        3:15 ואיבה אשית בינך ובין האשה ובין זרעך ובין זרעה הוא ישופך ראש ואתה תשופנו עקב
+
+        3:16 אל האשה אמר הרבה ארבה עצבונך והרנך בעצב תלדי בנים ואל אישך תשוקתך והוא ימשל בך
+
+        3:17 ולאדם אמר כי שמעת לקול אשתך ותאכל מן העץ אשר צויתיך לאמר לא תאכל ממנו ארורה האדמה בעבורך בעצבון תאכלנה כל ימי חייך
+
+        3:18 וקוץ ודרדר תצמיח לך ואכלת את עשב השדה
+
+        3:19 בזעת אפיך תאכל לחם עד שובך אל האדמה כי ממנה לקחת כי עפר אתה ואל עפר תשוב
+
+        3:20 ויקרא האדם שם אשתו חוה כי הוא היתה אם כל חי
+
+        3:21 ויעש יהוה אלהים לאדם ולאשתו כתנות עור וילבשם
+
+        3:22 ויאמר יהוה אלהים הן האדם היה כאחד ממנו לדעת טוב ורע ועתה פן ישלח ידו ולקח גם מעץ החיים ואכל וחי לעלם
+
+        3:23 וישלחהו יהוה אלהים מגן עדן לעבד את האדמה אשר לקח משם
+
+        3:24 ויגרש את האדם וישכן מקדם לגן עדן את הכרבים ואת להט החרב המתהפכת לשמר את דרך עץ החיים
+
+        4:1 והאדם ידע את חוה אשתו ותהר ותלד את קין ותאמר קניתי איש את יהוה
+
+        4:2 ותסף ללדת את אחיו את הבל ויהי הבל רעה צאן וקין היה עבד אדמה
+
+        4:3 ויהי מקץ ימים ויבא קין מפרי האדמה מנחה ליהוה
+
+        4:4 והבל הביא גם הוא מבכרות צאנו ומחלבהן וישע יהוה אל הבל ואל מנחתו
+
+        4:5 ואל קין ואל מנחתו לא שעה ויחר לקין מאד ויפלו פניו
+
+        4:6 ויאמר יהוה אל קין למה חרה לך ולמה נפלו פניך
+
+        4:7 הלוא אם תיטיב שאת ואם לא תיטיב לפתח חטאת רבץ ואליך תשוקתו ואתה תמשל בו
+
+        4:8 ויאמר קין אל הבל אחיו ויהי בהיותם בשדה ויקם קין אל הבל אחיו ויהרגהו
+
+        4:9 ויאמר יהוה אל קין אי הבל אחיך ויאמר לא ידעתי השמר אחי אנכי
+
+        4:10 ויאמר מה עשית קול דמי אחיך צעקים אלי מן האדמה
+
+        4:11 ועתה ארור אתה מן האדמה אשר פצתה את פיה לקחת את דמי אחיך מידך
+
+        4:12 כי תעבד את האדמה לא תסף תת כחה לך נע ונד תהיה בארץ
+
+        4:13 ויאמר קין אל יהוה גדול עוני מנשא
+
+        4:14 הן גרשת אתי היום מעל פני האדמה ומפניך אסתר והייתי נע ונד בארץ והיה כל מצאי יהרגני
+
+        4:15 ויאמר לו יהוה לכן כל הרג קין שבעתים יקם וישם יהוה לקין אות לבלתי הכות אתו כל מצאו
+
+        4:16 ויצא קין מלפני יהוה וישב בארץ נוד קדמת עדן
+
+        4:17 וידע קין את אשתו ותהר ותלד את חנוך ויהי בנה עיר ויקרא שם העיר כשם בנו חנוך
+
+        4:18 ויולד לחנוך את עירד ועירד ילד את מחויאל ומחייאל ילד את מתושאל ומתושאל ילד את למך
+
+        4:19 ויקח לו למך שתי נשים שם האחת עדה ושם השנית צלה
+
+        4:20 ותלד עדה את יבל הוא היה אבי ישב אהל ומקנה
+
+        4:21 ושם אחיו יובל הוא היה אבי כל תפש כנור ועוגב
+
+        4:22 וצלה גם הוא ילדה את תובל קין לטש כל חרש נחשת וברזל ואחות תובל קין נעמה
+
+        4:23 ויאמר למך לנשיו עדה וצלה שמען קולי נשי למך האזנה אמרתי כי איש הרגתי לפצעי וילד לחברתי
+
+        4:24 כי שבעתים יקם קין ולמך שבעים ושבעה
+
+        4:25 וידע אדם עוד את אשתו ותלד בן ותקרא את שמו שת כי שת לי אלהים זרע אחר תחת הבל כי הרגו קין
+
+        4:26 ולשת גם הוא ילד בן ויקרא את שמו אנוש אז הוחל לקרא בשם יהוה'
+    prompt: 'The workspace contains bereshit34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line, each line a reference such as 4:7 (chapter:verse),
+      one space, then the Hebrew text. Using Python, count the Hebrew words in chapter 4 only (the references are not words). Print the result as words4=N
+      and report it.'
+    requires:
+    - run_python
+    checks:
+      answer_regex: words4\s*=\s*341\b
+      tool_used: run_python
+  - id: en6_distinct_h
+    group: hheen6
+    files: &id001
+      genesis34.txt: '3:1 | והנחש היה ערום מכל חית השדה אשר עשה יהוה אלהים ויאמר אל האשה אף כי אמר אלהים לא תאכלו מכל עץ הגן | Now the serpent was more subtle
+        than any beast of the field which the LORD God had made. And he said unto the woman: ‘Yea, hath God said: Ye shall not eat of any tree of the garden?’
+
+        3:2 | ותאמר האשה אל הנחש מפרי עץ הגן נאכל | And the woman said unto the serpent: ‘Of the fruit of the trees of the garden we may eat;
+
+        3:3 | ומפרי העץ אשר בתוך הגן אמר אלהים לא תאכלו ממנו ולא תגעו בו פן תמתון | but of the fruit of the tree which is in the midst of the garden, God
+        hath said: Ye shall not eat of it, neither shall ye touch it, lest ye die.’
+
+        3:4 | ויאמר הנחש אל האשה לא מות תמתון | And the serpent said unto the woman: ‘Ye shall not surely die;
+
+        3:5 | כי ידע אלהים כי ביום אכלכם ממנו ונפקחו עיניכם והייתם כאלהים ידעי טוב ורע | for God doth know that in the day ye eat thereof, then your eyes
+        shall be opened, and ye shall be as God, knowing good and evil.’
+
+        3:6 | ותרא האשה כי טוב העץ למאכל וכי תאוה הוא לעינים ונחמד העץ להשכיל ותקח מפריו ותאכל ותתן גם לאישה עמה ויאכל | And when the woman saw that the tree
+        was good for food, and that it was a delight to the eyes, and that the tree was to be desired to make one wise, she took of the fruit thereof, and
+        did eat; and she gave also unto her husband with her, and he did eat.
+
+        3:7 | ותפקחנה עיני שניהם וידעו כי עירמם הם ויתפרו עלה תאנה ויעשו להם חגרת | And the eyes of them both were opened, and they knew that they were naked;
+        and they sewed fig-leaves together, and made themselves girdles.
+
+        3:8 | וישמעו את קול יהוה אלהים מתהלך בגן לרוח היום ויתחבא האדם ואשתו מפני יהוה אלהים בתוך עץ הגן | And they heard the voice of the LORD God walking
+        in the garden toward the cool of the day; and the man and his wife hid themselves from the presence of the LORD God amongst the trees of the garden.
+
+        3:9 | ויקרא יהוה אלהים אל האדם ויאמר לו איכה | And the LORD God called unto the man, and said unto him: ‘Where art thou?’
+
+        3:10 | ויאמר את קלך שמעתי בגן ואירא כי עירם אנכי ואחבא | And he said: ‘I heard Thy voice in the garden, and I was afraid, because I was naked; and
+        I hid myself.’
+
+        3:11 | ויאמר מי הגיד לך כי עירם אתה המן העץ אשר צויתיך לבלתי אכל ממנו אכלת | And He said: ‘Who told thee that thou wast naked? Hast thou eaten of
+        the tree, whereof I commanded thee that thou shouldest not eat?’
+
+        3:12 | ויאמר האדם האשה אשר נתתה עמדי הוא נתנה לי מן העץ ואכל | And the man said: ‘The woman whom Thou gavest to be with me, she gave me of the tree,
+        and I did eat.’
+
+        3:13 | ויאמר יהוה אלהים לאשה מה זאת עשית ותאמר האשה הנחש השיאני ואכל | And the LORD God said unto the woman: ‘What is this thou hast done?’ And the
+        woman said: ‘The serpent beguiled me, and I did eat.’
+
+        3:14 | ויאמר יהוה אלהים אל הנחש כי עשית זאת ארור אתה מכל הבהמה ומכל חית השדה על גחנך תלך ועפר תאכל כל ימי חייך | And the LORD God said unto the serpent:
+        ‘Because thou hast done this, cursed art thou from among all cattle, and from among all beasts of the field; upon thy belly shalt thou go, and dust
+        shalt thou eat all the days of thy life.
+
+        3:15 | ואיבה אשית בינך ובין האשה ובין זרעך ובין זרעה הוא ישופך ראש ואתה תשופנו עקב | And I will put enmity between thee and the woman, and between
+        thy seed and her seed; they shall bruise thy head, and thou shalt bruise their heel.’
+
+        3:16 | אל האשה אמר הרבה ארבה עצבונך והרנך בעצב תלדי בנים ואל אישך תשוקתך והוא ימשל בך | Unto the woman He said: ‘I will greatly multiply thy pain
+        and thy travail; in pain thou shalt bring forth children; and thy desire shall be to thy husband, and he shall rule over thee.’
+
+        3:17 | ולאדם אמר כי שמעת לקול אשתך ותאכל מן העץ אשר צויתיך לאמר לא תאכל ממנו ארורה האדמה בעבורך בעצבון תאכלנה כל ימי חייך | And unto Adam He said:
+        ‘Because thou hast hearkened unto the voice of thy wife, and hast eaten of the tree, of which I commanded thee, saying: Thou shalt not eat of it;
+        cursed is the ground for thy sake; in toil shalt thou eat of it all the days of thy life.
+
+        3:18 | וקוץ ודרדר תצמיח לך ואכלת את עשב השדה | Thorns also and thistles shall it bring forth to thee; and thou shalt eat the herb of the field.
+
+        3:19 | בזעת אפיך תאכל לחם עד שובך אל האדמה כי ממנה לקחת כי עפר אתה ואל עפר תשוב | In the sweat of thy face shalt thou eat bread, till thou return
+        unto the ground; for out of it wast thou taken; for dust thou art, and unto dust shalt thou return.’
+
+        3:20 | ויקרא האדם שם אשתו חוה כי הוא היתה אם כל חי | And the man called his wife’s name Eve; because she was the mother of all living.
+
+        3:21 | ויעש יהוה אלהים לאדם ולאשתו כתנות עור וילבשם | And the LORD God made for Adam and for his wife garments of skins, and clothed them.
+
+        3:22 | ויאמר יהוה אלהים הן האדם היה כאחד ממנו לדעת טוב ורע ועתה פן ישלח ידו ולקח גם מעץ החיים ואכל וחי לעלם | And the LORD God said: ‘Behold, the
+        man is become as one of us, to know good and evil; and now, lest he put forth his hand, and take also of the tree of life, and eat, and live for ever.’
+
+        3:23 | וישלחהו יהוה אלהים מגן עדן לעבד את האדמה אשר לקח משם | Therefore the LORD God sent him forth from the garden of Eden, to till the ground from
+        whence he was taken.
+
+        3:24 | ויגרש את האדם וישכן מקדם לגן עדן את הכרבים ואת להט החרב המתהפכת לשמר את דרך עץ החיים | So He drove out the man; and He placed at the east of
+        the garden of Eden the cherubim, and the flaming sword which turned every way, to keep the way to the tree of life.
+
+        4:1 | והאדם ידע את חוה אשתו ותהר ותלד את קין ותאמר קניתי איש את יהוה | And the man knew Eve his wife; and she conceived and bore Cain, and said: ‘I
+        have agotten a man with the help of the LORD.’
+
+        4:2 | ותסף ללדת את אחיו את הבל ויהי הבל רעה צאן וקין היה עבד אדמה | And again she bore his brother Abel. And Abel was a keeper of sheep, but Cain
+        was a tiller of the ground.
+
+        4:3 | ויהי מקץ ימים ויבא קין מפרי האדמה מנחה ליהוה | And in process of time it came to pass, that Cain brought of the fruit of the ground an offering
+        unto the LORD.
+
+        4:4 | והבל הביא גם הוא מבכרות צאנו ומחלבהן וישע יהוה אל הבל ואל מנחתו | And Abel, he also brought of the firstlings of his flock and of the fat thereof.
+        And the LORD had respect unto Abel and to his offering;
+
+        4:5 | ואל קין ואל מנחתו לא שעה ויחר לקין מאד ויפלו פניו | but unto Cain and to his offering He had not respect. And Cain was very wroth, and his countenance
+        fell.
+
+        4:6 | ויאמר יהוה אל קין למה חרה לך ולמה נפלו פניך | And the LORD said unto Cain: ‘Why art thou wroth? and why is thy countenance fallen?
+
+        4:7 | הלוא אם תיטיב שאת ואם לא תיטיב לפתח חטאת רבץ ואליך תשוקתו ואתה תמשל בו | If thou doest well, shall it not be lifted up? and if thou doest not
+        well, sin coucheth at the door; and unto thee is its desire, but thou mayest rule over it.’
+
+        4:8 | ויאמר קין אל הבל אחיו ויהי בהיותם בשדה ויקם קין אל הבל אחיו ויהרגהו | And Cain spoke unto Abel his brother. And it came to pass, when they were
+        in the field, that Cain rose up against Abel his brother, and slew him.
+
+        4:9 | ויאמר יהוה אל קין אי הבל אחיך ויאמר לא ידעתי השמר אחי אנכי | And the LORD said unto Cain: ‘Where is Abel thy brother?’ And he said: ‘I know
+        not; am I my brother’s keeper?’
+
+        4:10 | ויאמר מה עשית קול דמי אחיך צעקים אלי מן האדמה | And He said: ‘What hast thou done? the voice of thy brother’s blood crieth unto Me from the
+        ground.
+
+        4:11 | ועתה ארור אתה מן האדמה אשר פצתה את פיה לקחת את דמי אחיך מידך | And now cursed art thou from the ground, which hath opened her mouth to receive
+        thy brother’s blood from thy hand.
+
+        4:12 | כי תעבד את האדמה לא תסף תת כחה לך נע ונד תהיה בארץ | When thou tillest the ground, it shall not henceforth yield unto thee her strength; a
+        fugitive and a wanderer shalt thou be in the earth.’
+
+        4:13 | ויאמר קין אל יהוה גדול עוני מנשא | And Cain said unto the LORD: ‘My punishment is greater than I can bear.
+
+        4:14 | הן גרשת אתי היום מעל פני האדמה ומפניך אסתר והייתי נע ונד בארץ והיה כל מצאי יהרגני | Behold, Thou hast driven me out this day from the face
+        of the land; and from Thy face shall I be hid; and I shall be a fugitive and a wanderer in the earth; and it will come to pass, that whosoever findeth
+        me will slay me.’
+
+        4:15 | ויאמר לו יהוה לכן כל הרג קין שבעתים יקם וישם יהוה לקין אות לבלתי הכות אתו כל מצאו | And the LORD said unto him: ‘Therefore whosoever slayeth
+        Cain, vengeance shall be taken on him sevenfold.’ And the LORD set a sign for Cain, lest any finding him should smite him.
+
+        4:16 | ויצא קין מלפני יהוה וישב בארץ נוד קדמת עדן | And Cain went out from the presence of the LORD, and dwelt in the land of Nod, on the east of
+        Eden.
+
+        4:17 | וידע קין את אשתו ותהר ותלד את חנוך ויהי בנה עיר ויקרא שם העיר כשם בנו חנוך | And Cain knew his wife; and she conceived, and bore Enoch; and
+        he builded a city, and called the name of the city after the name of his son Enoch.
+
+        4:18 | ויולד לחנוך את עירד ועירד ילד את מחויאל ומחייאל ילד את מתושאל ומתושאל ילד את למך | And unto Enoch was born Irad; and Irad begot Mehujael; and
+        Mehujael begot Methushael; and Methushael begot Lamech.
+
+        4:19 | ויקח לו למך שתי נשים שם האחת עדה ושם השנית צלה | And Lamech took unto him two wives; the name of one was Adah, and the name of the other Zillah.
+
+        4:20 | ותלד עדה את יבל הוא היה אבי ישב אהל ומקנה | And Adah bore Jabal; he was the father of such as dwell in tents and have cattle.
+
+        4:21 | ושם אחיו יובל הוא היה אבי כל תפש כנור ועוגב | And his brother’s name was Jubal; he was the father of all such as handle the harp and pipe.
+
+        4:22 | וצלה גם הוא ילדה את תובל קין לטש כל חרש נחשת וברזל ואחות תובל קין נעמה | And Zillah, she also bore Tubal-cain, the forger of every cutting
+        instrument of brass and iron; and the sister of Tubal-cain was Naamah.
+
+        4:23 | ויאמר למך לנשיו עדה וצלה שמען קולי נשי למך האזנה אמרתי כי איש הרגתי לפצעי וילד לחברתי | And Lamech said unto his wives: Adah and Zillah, hear
+        my voice; Ye wives of Lamech, hearken unto my speech; For I have slain a man for wounding me, And a young man for bruising me;
+
+        4:24 | כי שבעתים יקם קין ולמך שבעים ושבעה | If Cain shall be avenged sevenfold, Truly Lamech seventy and sevenfold.
+
+        4:25 | וידע אדם עוד את אשתו ותלד בן ותקרא את שמו שת כי שת לי אלהים זרע אחר תחת הבל כי הרגו קין | And Adam knew his wife again; and she bore a son,
+        and called his name Seth: ‘for God hath appointed me another seed instead of Abel; for Cain slew him.’
+
+        4:26 | ולשת גם הוא ילד בן ויקרא את שמו אנוש אז הוחל לקרא בשם יהוה | And to Seth, to him also there was born a son; and he called his name Enosh; then
+        began men to call upon the name of the LORD.'
+    prompt: 'The workspace contains genesis34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line as reference (chapter:verse) | Hebrew text | English
+      text (JPS 1917). Using Python, count the different English words in chapter 4: lower-case the English text and take a word to be a run of the letters
+      a-z. Print the result as distinct=N and report it.'
+    requires:
+    - run_python
+    checks:
+      answer_regex: distinct\s*=\s*221\b
+      tool_used: run_python
+  - id: en6_long_h
+    group: hheen6
+    files: *id001
+    prompt: 'The workspace contains genesis34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line as reference (chapter:verse) | Hebrew text | English
+      text (JPS 1917). Using Python, find the verse of chapter 4 whose English text has the most words (words separated by spaces). Print the result as ref=R
+      words=N and report it.'
+    requires:
+    - run_python
+    checks:
+      answer_regex: ref\s*=\s*4:14\b.*words\s*=\s*47\b
+      tool_used: run_python

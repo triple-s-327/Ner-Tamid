@@ -1,0 +1,606 @@
+tasks:
+- id: h6_shared_h
+  group: he6
+  files: &id001
+    bereshit34.txt: '3:1 והנחש היה ערום מכל חית השדה אשר עשה יהוה אלהים ויאמר אל האשה אף כי אמר אלהים לא תאכלו מכל עץ הגן
+
+      3:2 ותאמר האשה אל הנחש מפרי עץ הגן נאכל
+
+      3:3 ומפרי העץ אשר בתוך הגן אמר אלהים לא תאכלו ממנו ולא תגעו בו פן תמתון
+
+      3:4 ויאמר הנחש אל האשה לא מות תמתון
+
+      3:5 כי ידע אלהים כי ביום אכלכם ממנו ונפקחו עיניכם והייתם כאלהים ידעי טוב ורע
+
+      3:6 ותרא האשה כי טוב העץ למאכל וכי תאוה הוא לעינים ונחמד העץ להשכיל ותקח מפריו ותאכל ותתן גם לאישה עמה ויאכל
+
+      3:7 ותפקחנה עיני שניהם וידעו כי עירמם הם ויתפרו עלה תאנה ויעשו להם חגרת
+
+      3:8 וישמעו את קול יהוה אלהים מתהלך בגן לרוח היום ויתחבא האדם ואשתו מפני יהוה אלהים בתוך עץ הגן
+
+      3:9 ויקרא יהוה אלהים אל האדם ויאמר לו איכה
+
+      3:10 ויאמר את קלך שמעתי בגן ואירא כי עירם אנכי ואחבא
+
+      3:11 ויאמר מי הגיד לך כי עירם אתה המן העץ אשר צויתיך לבלתי אכל ממנו אכלת
+
+      3:12 ויאמר האדם האשה אשר נתתה עמדי הוא נתנה לי מן העץ ואכל
+
+      3:13 ויאמר יהוה אלהים לאשה מה זאת עשית ותאמר האשה הנחש השיאני ואכל
+
+      3:14 ויאמר יהוה אלהים אל הנחש כי עשית זאת ארור אתה מכל הבהמה ומכל חית השדה על גחנך תלך ועפר תאכל כל ימי חייך
+
+      3:15 ואיבה אשית בינך ובין האשה ובין זרעך ובין זרעה הוא ישופך ראש ואתה תשופנו עקב
+
+      3:16 אל האשה אמר הרבה ארבה עצבונך והרנך בעצב תלדי בנים ואל אישך תשוקתך והוא ימשל בך
+
+      3:17 ולאדם אמר כי שמעת לקול אשתך ותאכל מן העץ אשר צויתיך לאמר לא תאכל ממנו ארורה האדמה בעבורך בעצבון תאכלנה כל ימי חייך
+
+      3:18 וקוץ ודרדר תצמיח לך ואכלת את עשב השדה
+
+      3:19 בזעת אפיך תאכל לחם עד שובך אל האדמה כי ממנה לקחת כי עפר אתה ואל עפר תשוב
+
+      3:20 ויקרא האדם שם אשתו חוה כי הוא היתה אם כל חי
+
+      3:21 ויעש יהוה אלהים לאדם ולאשתו כתנות עור וילבשם
+
+      3:22 ויאמר יהוה אלהים הן האדם היה כאחד ממנו לדעת טוב ורע ועתה פן ישלח ידו ולקח גם מעץ החיים ואכל וחי לעלם
+
+      3:23 וישלחהו יהוה אלהים מגן עדן לעבד את האדמה אשר לקח משם
+
+      3:24 ויגרש את האדם וישכן מקדם לגן עדן את הכרבים ואת להט החרב המתהפכת לשמר את דרך עץ החיים
+
+      4:1 והאדם ידע את חוה אשתו ותהר ותלד את קין ותאמר קניתי איש את יהוה
+
+      4:2 ותסף ללדת את אחיו את הבל ויהי הבל רעה צאן וקין היה עבד אדמה
+
+      4:3 ויהי מקץ ימים ויבא קין מפרי האדמה מנחה ליהוה
+
+      4:4 והבל הביא גם הוא מבכרות צאנו ומחלבהן וישע יהוה אל הבל ואל מנחתו
+
+      4:5 ואל קין ואל מנחתו לא שעה ויחר לקין מאד ויפלו פניו
+
+      4:6 ויאמר יהוה אל קין למה חרה לך ולמה נפלו פניך
+
+      4:7 הלוא אם תיטיב שאת ואם לא תיטיב לפתח חטאת רבץ ואליך תשוקתו ואתה תמשל בו
+
+      4:8 ויאמר קין אל הבל אחיו ויהי בהיותם בשדה ויקם קין אל הבל אחיו ויהרגהו
+
+      4:9 ויאמר יהוה אל קין אי הבל אחיך ויאמר לא ידעתי השמר אחי אנכי
+
+      4:10 ויאמר מה עשית קול דמי אחיך צעקים אלי מן האדמה
+
+      4:11 ועתה ארור אתה מן האדמה אשר פצתה את פיה לקחת את דמי אחיך מידך
+
+      4:12 כי תעבד את האדמה לא תסף תת כחה לך נע ונד תהיה בארץ
+
+      4:13 ויאמר קין אל יהוה גדול עוני מנשא
+
+      4:14 הן גרשת אתי היום מעל פני האדמה ומפניך אסתר והייתי נע ונד בארץ והיה כל מצאי יהרגני
+
+      4:15 ויאמר לו יהוה לכן כל הרג קין שבעתים יקם וישם יהוה לקין אות לבלתי הכות אתו כל מצאו
+
+      4:16 ויצא קין מלפני יהוה וישב בארץ נוד קדמת עדן
+
+      4:17 וידע קין את אשתו ותהר ותלד את חנוך ויהי בנה עיר ויקרא שם העיר כשם בנו חנוך
+
+      4:18 ויולד לחנוך את עירד ועירד ילד את מחויאל ומחייאל ילד את מתושאל ומתושאל ילד את למך
+
+      4:19 ויקח לו למך שתי נשים שם האחת עדה ושם השנית צלה
+
+      4:20 ותלד עדה את יבל הוא היה אבי ישב אהל ומקנה
+
+      4:21 ושם אחיו יובל הוא היה אבי כל תפש כנור ועוגב
+
+      4:22 וצלה גם הוא ילדה את תובל קין לטש כל חרש נחשת וברזל ואחות תובל קין נעמה
+
+      4:23 ויאמר למך לנשיו עדה וצלה שמען קולי נשי למך האזנה אמרתי כי איש הרגתי לפצעי וילד לחברתי
+
+      4:24 כי שבעתים יקם קין ולמך שבעים ושבעה
+
+      4:25 וידע אדם עוד את אשתו ותלד בן ותקרא את שמו שת כי שת לי אלהים זרע אחר תחת הבל כי הרגו קין
+
+      4:26 ולשת גם הוא ילד בן ויקרא את שמו אנוש אז הוחל לקרא בשם יהוה'
+  prompt: 'The workspace contains bereshit34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line, each line a reference
+    such as 4:7 (chapter:verse), one space, then the Hebrew text. Using Python, count the different Hebrew words that occur
+    at least once in chapter 3 and at least once in chapter 4. Print the result as shared=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: shared\s*=\s*40\b
+    tool_used: run_python
+- id: h6_refs_h
+  group: he6
+  files: *id001
+  prompt: 'The workspace contains bereshit34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line, each line a reference
+    such as 4:7 (chapter:verse), one space, then the Hebrew text. Using Python, find every verse whose Hebrew text contains
+    both the word יהוה and the word אלהים (whole words). Print their references in file order, separated by commas without
+    spaces, as refs=LIST and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: refs\s*=\s*3:1,3:8,3:9,3:13,3:14,3:21,3:22,3:23(?![\d:,])
+    tool_used: run_python
+- id: heen6_lord
+  group: heen6
+  files: &id002
+    genesis12.txt: '1:1 | בראשית ברא אלהים את השמים ואת הארץ | In the beginning God created the heaven and the earth.
+
+      1:2 | והארץ היתה תהו ובהו וחשך על פני תהום ורוח אלהים מרחפת על פני המים | Now the earth was unformed and void, and darkness
+      was upon the face of the deep; and the spirit of God hovered over the face of the waters.
+
+      1:3 | ויאמר אלהים יהי אור ויהי אור | And God said: ‘Let there be light.’ And there was light.
+
+      1:4 | וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החשך | And God saw the light, that it was good; and God divided
+      the light from the darkness.
+
+      1:5 | ויקרא אלהים לאור יום ולחשך קרא לילה ויהי ערב ויהי בקר יום אחד | And God called the light Day, and the darkness
+      He called Night. And there was evening and there was morning, one day.
+
+      1:6 | ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים | And God said: ‘Let there be a firmament in the midst
+      of the waters, and let it divide the waters from the waters.’
+
+      1:7 | ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן | And God made the firmament,
+      and divided the waters which were under the firmament from the waters which were above the firmament; and it was so.
+
+      1:8 | ויקרא אלהים לרקיע שמים ויהי ערב ויהי בקר יום שני | And God called the firmament Heaven. And there was evening
+      and there was morning, a second day.
+
+      1:9 | ויאמר אלהים יקוו המים מתחת השמים אל מקום אחד ותראה היבשה ויהי כן | And God said: ‘Let the waters under the heaven
+      be gathered together unto one place, and let the dry land appear.’ And it was so.
+
+      1:10 | ויקרא אלהים ליבשה ארץ ולמקוה המים קרא ימים וירא אלהים כי טוב | And God called the dry land Earth, and the gathering
+      together of the waters called He Seas; and God saw that it was good.
+
+      1:11 | ויאמר אלהים תדשא הארץ דשא עשב מזריע זרע עץ פרי עשה פרי למינו אשר זרעו בו על הארץ ויהי כן | And God said: ‘Let
+      the earth put forth grass, herb yielding seed, and fruit-tree bearing fruit after its kind, wherein is the seed thereof,
+      upon the earth.’ And it was so.
+
+      1:12 | ותוצא הארץ דשא עשב מזריע זרע למינהו ועץ עשה פרי אשר זרעו בו למינהו וירא אלהים כי טוב | And the earth brought
+      forth grass, herb yielding seed after its kind, and tree bearing fruit, wherein is the seed thereof, after its kind;
+      and God saw that it was good.
+
+      1:13 | ויהי ערב ויהי בקר יום שלישי | And there was evening and there was morning, a third day.
+
+      1:14 | ויאמר אלהים יהי מארת ברקיע השמים להבדיל בין היום ובין הלילה והיו לאתת ולמועדים ולימים ושנים | And God said: ‘Let
+      there be lights in the firmament of the heaven to divide the day from the night; and let them be for signs, and for
+      seasons, and for days and years;
+
+      1:15 | והיו למאורת ברקיע השמים להאיר על הארץ ויהי כן | and let them be for lights in the firmament of the heaven to
+      give light upon the earth.’ And it was so.
+
+      1:16 | ויעש אלהים את שני המארת הגדלים את המאור הגדל לממשלת היום ואת המאור הקטן לממשלת הלילה ואת הכוכבים | And God made
+      the two great lights: the greater light to rule the day, and the lesser light to rule the night; and the stars.
+
+      1:17 | ויתן אתם אלהים ברקיע השמים להאיר על הארץ | And God set them in the firmament of the heaven to give light upon
+      the earth,
+
+      1:18 | ולמשל ביום ובלילה ולהבדיל בין האור ובין החשך וירא אלהים כי טוב | and to rule over the day and over the night,
+      and to divide the light from the darkness; and God saw that it was good.
+
+      1:19 | ויהי ערב ויהי בקר יום רביעי | And there was evening and there was morning, a fourth day.
+
+      1:20 | ויאמר אלהים ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ על פני רקיע השמים | And God said: ‘Let the waters swarm
+      with swarms of living creatures, and let fowl fly above the earth in the open firmament of heaven.’
+
+      1:21 | ויברא אלהים את התנינם הגדלים ואת כל נפש החיה הרמשת אשר שרצו המים למינהם ואת כל עוף כנף למינהו וירא אלהים כי טוב
+      | And God created the great sea-monsters, and every living creature that creepeth, wherewith the waters swarmed, after
+      its kind, and every winged fowl after its kind; and God saw that it was good.
+
+      1:22 | ויברך אתם אלהים לאמר פרו ורבו ומלאו את המים בימים והעוף ירב בארץ | And God blessed them, saying: ‘Be fruitful,
+      and multiply, and fill the waters in the seas, and let fowl multiply in the earth.’
+
+      1:23 | ויהי ערב ויהי בקר יום חמישי | And there was evening and there was morning, a fifth day.
+
+      1:24 | ויאמר אלהים תוצא הארץ נפש חיה למינה בהמה ורמש וחיתו ארץ למינה ויהי כן | And God said: ‘Let the earth bring forth
+      the living creature after its kind, cattle, and creeping thing, and beast of the earth after its kind.’ And it was so.
+
+      1:25 | ויעש אלהים את חית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למינהו וירא אלהים כי טוב | And God made the beast
+      of the earth after its kind, and the cattle after their kind, and every thing that creepeth upon the ground after its
+      kind; and God saw that it was good.
+
+      1:26 | ויאמר אלהים נעשה אדם בצלמנו כדמותנו וירדו בדגת הים ובעוף השמים ובבהמה ובכל הארץ ובכל הרמש הרמש על הארץ | And
+      God said: ‘Let us make man in our image, after our likeness; and let them have dominion over the fish of the sea, and
+      over the fowl of the air, and over the cattle, and over all the earth, and over every creeping thing that creepeth upon
+      the earth.’
+
+      1:27 | ויברא אלהים את האדם בצלמו בצלם אלהים ברא אתו זכר ונקבה ברא אתם | And God created man in His own image, in the
+      image of God created He him; male and female created He them.
+
+      1:28 | ויברך אתם אלהים ויאמר להם אלהים פרו ורבו ומלאו את הארץ וכבשה ורדו בדגת הים ובעוף השמים ובכל חיה הרמשת על הארץ
+      | And God blessed them; and God said unto them: ‘Be fruitful, and multiply, and replenish the earth, and subdue it;
+      and have dominion over the fish of the sea, and over the fowl of the air, and over every living thing that creepeth
+      upon the earth.’
+
+      1:29 | ויאמר אלהים הנה נתתי לכם את כל עשב זרע זרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זרע זרע לכם יהיה לאכלה
+      | And God said: ‘Behold, I have given you every herb yielding seed, which is upon the face of all the earth, and every
+      tree, in which is the fruit of a tree yielding seed—to you it shall be for food;
+
+      1:30 | ולכל חית הארץ ולכל עוף השמים ולכל רומש על הארץ אשר בו נפש חיה את כל ירק עשב לאכלה ויהי כן | and to every beast
+      of the earth, and to every fowl of the air, and to every thing that creepeth upon the earth, wherein there is a living
+      soul, [I have given] every green herb for food.’ And it was so.
+
+      1:31 | וירא אלהים את כל אשר עשה והנה טוב מאד ויהי ערב ויהי בקר יום הששי | And God saw every thing that He had made,
+      and, behold, it was very good. And there was evening and there was morning, the sixth day.
+
+      2:1 | ויכלו השמים והארץ וכל צבאם | And the heaven and the earth were finished, and all the host of them.
+
+      2:2 | ויכל אלהים ביום השביעי מלאכתו אשר עשה וישבת ביום השביעי מכל מלאכתו אשר עשה | And on the seventh day God finished
+      His work which He had made; and He rested on the seventh day from all His work which He had made.
+
+      2:3 | ויברך אלהים את יום השביעי ויקדש אתו כי בו שבת מכל מלאכתו אשר ברא אלהים לעשות | And God blessed the seventh day,
+      and hallowed it; because that in it He rested from all His work which God in creating had made.
+
+      2:4 | אלה תולדות השמים והארץ בהבראם ביום עשות יהוה אלהים ארץ ושמים | These are the generations of the heaven and of
+      the earth when they were created, in the day that the LORD God made earth and heaven.
+
+      2:5 | וכל שיח השדה טרם יהיה בארץ וכל עשב השדה טרם יצמח כי לא המטיר יהוה אלהים על הארץ ואדם אין לעבד את האדמה | No shrub
+      of the field was yet in the earth, and no herb of the field had yet sprung up; for the LORD God had not caused it to
+      rain upon the earth, and there was not a man to till the ground;
+
+      2:6 | ואד יעלה מן הארץ והשקה את כל פני האדמה | but there went up a mist from the earth, and watered the whole face of
+      the ground.
+
+      2:7 | וייצר יהוה אלהים את האדם עפר מן האדמה ויפח באפיו נשמת חיים ויהי האדם לנפש חיה | Then the LORD God formed man of
+      the dust of the ground, and breathed into his nostrils the breath of life; and man became a living soul.
+
+      2:8 | ויטע יהוה אלהים גן בעדן מקדם וישם שם את האדם אשר יצר | And the LORD God planted a garden eastward, in Eden; and
+      there He put the man whom He had formed.
+
+      2:9 | ויצמח יהוה אלהים מן האדמה כל עץ נחמד למראה וטוב למאכל ועץ החיים בתוך הגן ועץ הדעת טוב ורע | And out of the ground
+      made the LORD God to grow every tree that is pleasant to the sight, and good for food; the tree of life also in the
+      midst of the garden, and the tree of the knowledge of good and evil.
+
+      2:10 | ונהר יצא מעדן להשקות את הגן ומשם יפרד והיה לארבעה ראשים | And a river went out of Eden to water the garden; and
+      from thence it was parted, and became four heads.
+
+      2:11 | שם האחד פישון הוא הסבב את כל ארץ החוילה אשר שם הזהב | The name of the first is Pishon; that is it which compasseth
+      the whole land of Havilah, where there is gold;
+
+      2:12 | וזהב הארץ ההוא טוב שם הבדלח ואבן השהם | and the gold of that land is good; there is bdellium and the onyx stone.
+
+      2:13 | ושם הנהר השני גיחון הוא הסובב את כל ארץ כוש | And the name of the second river is Gihon; the same is it that
+      compasseth the whole land of Cush.
+
+      2:14 | ושם הנהר השלישי חדקל הוא ההלך קדמת אשור והנהר הרביעי הוא פרת | And the name of the third river is Tigris; that
+      is it which goeth toward the east of Asshur. And the fourth river is the Euphrates.
+
+      2:15 | ויקח יהוה אלהים את האדם וינחהו בגן עדן לעבדה ולשמרה | And the LORD God took the man, and put him into the garden
+      of Eden to dress it and to keep it.
+
+      2:16 | ויצו יהוה אלהים על האדם לאמר מכל עץ הגן אכל תאכל | And the LORD God commanded the man, saying: ‘Of every tree
+      of the garden thou mayest freely eat;
+
+      2:17 | ומעץ הדעת טוב ורע לא תאכל ממנו כי ביום אכלך ממנו מות תמות | but of the tree of the knowledge of good and evil,
+      thou shalt not eat of it; for in the day that thou eatest thereof thou shalt surely die.’
+
+      2:18 | ויאמר יהוה אלהים לא טוב היות האדם לבדו אעשה לו עזר כנגדו | And the LORD God said: ‘It is not good that the man
+      should be alone; I will make him a help meet for him.’
+
+      2:19 | ויצר יהוה אלהים מן האדמה כל חית השדה ואת כל עוף השמים ויבא אל האדם לראות מה יקרא לו וכל אשר יקרא לו האדם נפש
+      חיה הוא שמו | And out of the ground the LORD God formed every beast of the field, and every fowl of the air; and brought
+      them unto the man to see what he would call them; and whatsoever the man would call every living creature, that was
+      to be the name thereof.
+
+      2:20 | ויקרא האדם שמות לכל הבהמה ולעוף השמים ולכל חית השדה ולאדם לא מצא עזר כנגדו | And the man gave names to all cattle,
+      and to the fowl of the air, and to every beast of the field; but for Adam there was not found a help meet for him.
+
+      2:21 | ויפל יהוה אלהים תרדמה על האדם ויישן ויקח אחת מצלעתיו ויסגר בשר תחתנה | And the LORD God caused a deep sleep to
+      fall upon the man, and he slept; and He took one of his ribs, and closed up the place with flesh instead thereof.
+
+      2:22 | ויבן יהוה אלהים את הצלע אשר לקח מן האדם לאשה ויבאה אל האדם | And the rib, which the LORD God had taken from the
+      man, made He a woman, and brought her unto the man.
+
+      2:23 | ויאמר האדם זאת הפעם עצם מעצמי ובשר מבשרי לזאת יקרא אשה כי מאיש לקחה זאת | And the man said: ‘This is now bone
+      of my bones, and flesh of my flesh; she shall be called Woman, because she was taken out of Man.’
+
+      2:24 | על כן יעזב איש את אביו ואת אמו ודבק באשתו והיו לבשר אחד | Therefore shall a man leave his father and his mother,
+      and shall cleave unto his wife, and they shall be one flesh.
+
+      2:25 | ויהיו שניהם ערומים האדם ואשתו ולא יתבששו | And they were both naked, the man and his wife, and were not ashamed.'
+  prompt: 'The workspace contains genesis12.txt (UTF-8): Genesis chapters 1 and 2, one verse per line as reference (chapter:verse)
+    | Hebrew text | English text (JPS 1917). Using Python, count the verses whose English text contains LORD God and whose
+    Hebrew text contains יהוה אלהים. Print the result as lord=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: lord\s*=\s*11\b
+    tool_used: run_python
+- id: en6_long2
+  group: heen6
+  files: *id002
+  prompt: 'The workspace contains genesis12.txt (UTF-8): Genesis chapters 1 and 2, one verse per line as reference (chapter:verse)
+    | Hebrew text | English text (JPS 1917). Using Python, find the verse of chapter 2 whose English text has the most words
+    (words separated by spaces). Print the result as ref=R words=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: ref\s*=\s*2:19\b.*words\s*=\s*49\b
+    tool_used: run_python
+- id: h6_words2
+  group: he6
+  files:
+    bereshit12.txt: '1:1 בראשית ברא אלהים את השמים ואת הארץ
+
+      1:2 והארץ היתה תהו ובהו וחשך על פני תהום ורוח אלהים מרחפת על פני המים
+
+      1:3 ויאמר אלהים יהי אור ויהי אור
+
+      1:4 וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החשך
+
+      1:5 ויקרא אלהים לאור יום ולחשך קרא לילה ויהי ערב ויהי בקר יום אחד
+
+      1:6 ויאמר אלהים יהי רקיע בתוך המים ויהי מבדיל בין מים למים
+
+      1:7 ויעש אלהים את הרקיע ויבדל בין המים אשר מתחת לרקיע ובין המים אשר מעל לרקיע ויהי כן
+
+      1:8 ויקרא אלהים לרקיע שמים ויהי ערב ויהי בקר יום שני
+
+      1:9 ויאמר אלהים יקוו המים מתחת השמים אל מקום אחד ותראה היבשה ויהי כן
+
+      1:10 ויקרא אלהים ליבשה ארץ ולמקוה המים קרא ימים וירא אלהים כי טוב
+
+      1:11 ויאמר אלהים תדשא הארץ דשא עשב מזריע זרע עץ פרי עשה פרי למינו אשר זרעו בו על הארץ ויהי כן
+
+      1:12 ותוצא הארץ דשא עשב מזריע זרע למינהו ועץ עשה פרי אשר זרעו בו למינהו וירא אלהים כי טוב
+
+      1:13 ויהי ערב ויהי בקר יום שלישי
+
+      1:14 ויאמר אלהים יהי מארת ברקיע השמים להבדיל בין היום ובין הלילה והיו לאתת ולמועדים ולימים ושנים
+
+      1:15 והיו למאורת ברקיע השמים להאיר על הארץ ויהי כן
+
+      1:16 ויעש אלהים את שני המארת הגדלים את המאור הגדל לממשלת היום ואת המאור הקטן לממשלת הלילה ואת הכוכבים
+
+      1:17 ויתן אתם אלהים ברקיע השמים להאיר על הארץ
+
+      1:18 ולמשל ביום ובלילה ולהבדיל בין האור ובין החשך וירא אלהים כי טוב
+
+      1:19 ויהי ערב ויהי בקר יום רביעי
+
+      1:20 ויאמר אלהים ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ על פני רקיע השמים
+
+      1:21 ויברא אלהים את התנינם הגדלים ואת כל נפש החיה הרמשת אשר שרצו המים למינהם ואת כל עוף כנף למינהו וירא אלהים כי טוב
+
+      1:22 ויברך אתם אלהים לאמר פרו ורבו ומלאו את המים בימים והעוף ירב בארץ
+
+      1:23 ויהי ערב ויהי בקר יום חמישי
+
+      1:24 ויאמר אלהים תוצא הארץ נפש חיה למינה בהמה ורמש וחיתו ארץ למינה ויהי כן
+
+      1:25 ויעש אלהים את חית הארץ למינה ואת הבהמה למינה ואת כל רמש האדמה למינהו וירא אלהים כי טוב
+
+      1:26 ויאמר אלהים נעשה אדם בצלמנו כדמותנו וירדו בדגת הים ובעוף השמים ובבהמה ובכל הארץ ובכל הרמש הרמש על הארץ
+
+      1:27 ויברא אלהים את האדם בצלמו בצלם אלהים ברא אתו זכר ונקבה ברא אתם
+
+      1:28 ויברך אתם אלהים ויאמר להם אלהים פרו ורבו ומלאו את הארץ וכבשה ורדו בדגת הים ובעוף השמים ובכל חיה הרמשת על הארץ
+
+      1:29 ויאמר אלהים הנה נתתי לכם את כל עשב זרע זרע אשר על פני כל הארץ ואת כל העץ אשר בו פרי עץ זרע זרע לכם יהיה לאכלה
+
+      1:30 ולכל חית הארץ ולכל עוף השמים ולכל רומש על הארץ אשר בו נפש חיה את כל ירק עשב לאכלה ויהי כן
+
+      1:31 וירא אלהים את כל אשר עשה והנה טוב מאד ויהי ערב ויהי בקר יום הששי
+
+      2:1 ויכלו השמים והארץ וכל צבאם
+
+      2:2 ויכל אלהים ביום השביעי מלאכתו אשר עשה וישבת ביום השביעי מכל מלאכתו אשר עשה
+
+      2:3 ויברך אלהים את יום השביעי ויקדש אתו כי בו שבת מכל מלאכתו אשר ברא אלהים לעשות
+
+      2:4 אלה תולדות השמים והארץ בהבראם ביום עשות יהוה אלהים ארץ ושמים
+
+      2:5 וכל שיח השדה טרם יהיה בארץ וכל עשב השדה טרם יצמח כי לא המטיר יהוה אלהים על הארץ ואדם אין לעבד את האדמה
+
+      2:6 ואד יעלה מן הארץ והשקה את כל פני האדמה
+
+      2:7 וייצר יהוה אלהים את האדם עפר מן האדמה ויפח באפיו נשמת חיים ויהי האדם לנפש חיה
+
+      2:8 ויטע יהוה אלהים גן בעדן מקדם וישם שם את האדם אשר יצר
+
+      2:9 ויצמח יהוה אלהים מן האדמה כל עץ נחמד למראה וטוב למאכל ועץ החיים בתוך הגן ועץ הדעת טוב ורע
+
+      2:10 ונהר יצא מעדן להשקות את הגן ומשם יפרד והיה לארבעה ראשים
+
+      2:11 שם האחד פישון הוא הסבב את כל ארץ החוילה אשר שם הזהב
+
+      2:12 וזהב הארץ ההוא טוב שם הבדלח ואבן השהם
+
+      2:13 ושם הנהר השני גיחון הוא הסובב את כל ארץ כוש
+
+      2:14 ושם הנהר השלישי חדקל הוא ההלך קדמת אשור והנהר הרביעי הוא פרת
+
+      2:15 ויקח יהוה אלהים את האדם וינחהו בגן עדן לעבדה ולשמרה
+
+      2:16 ויצו יהוה אלהים על האדם לאמר מכל עץ הגן אכל תאכל
+
+      2:17 ומעץ הדעת טוב ורע לא תאכל ממנו כי ביום אכלך ממנו מות תמות
+
+      2:18 ויאמר יהוה אלהים לא טוב היות האדם לבדו אעשה לו עזר כנגדו
+
+      2:19 ויצר יהוה אלהים מן האדמה כל חית השדה ואת כל עוף השמים ויבא אל האדם לראות מה יקרא לו וכל אשר יקרא לו האדם נפש חיה
+      הוא שמו
+
+      2:20 ויקרא האדם שמות לכל הבהמה ולעוף השמים ולכל חית השדה ולאדם לא מצא עזר כנגדו
+
+      2:21 ויפל יהוה אלהים תרדמה על האדם ויישן ויקח אחת מצלעתיו ויסגר בשר תחתנה
+
+      2:22 ויבן יהוה אלהים את הצלע אשר לקח מן האדם לאשה ויבאה אל האדם
+
+      2:23 ויאמר האדם זאת הפעם עצם מעצמי ובשר מבשרי לזאת יקרא אשה כי מאיש לקחה זאת
+
+      2:24 על כן יעזב איש את אביו ואת אמו ודבק באשתו והיו לבשר אחד
+
+      2:25 ויהיו שניהם ערומים האדם ואשתו ולא יתבששו'
+  prompt: 'The workspace contains bereshit12.txt (UTF-8): Genesis chapters 1 and 2, one verse per line, each line a reference
+    such as 2:7 (chapter:verse), one space, then the Hebrew text. Using Python, count the Hebrew words in chapter 2 only (the
+    references are not words). Print the result as words2=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: words2\s*=\s*328\b
+    tool_used: run_python
+- id: h6_final_h
+  group: he6
+  files: *id001
+  prompt: 'The workspace contains bereshit34.txt (UTF-8): Genesis chapters 3 and 4, one verse per line, each line a reference
+    such as 4:7 (chapter:verse), one space, then the Hebrew text. Using Python, count the Hebrew words in both chapters that
+    end with a final letter form (ך ם ן ף ץ). Print the result as final=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: final\s*=\s*187\b
+    tool_used: run_python
+- id: en6_distinct2
+  group: heen6
+  files: *id002
+  prompt: 'The workspace contains genesis12.txt (UTF-8): Genesis chapters 1 and 2, one verse per line as reference (chapter:verse)
+    | Hebrew text | English text (JPS 1917). Using Python, count the different English words in chapter 2: lower-case the
+    English text and take a word to be a run of the letters a-z. Print the result as distinct=N and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: distinct\s*=\s*192\b
+    tool_used: run_python
+- id: he_find
+  group: hebrew
+  files:
+    bereshit.txt: '1:1 בראשית ברא אלהים את השמים ואת הארץ
+
+      1:2 והארץ היתה תהו ובהו וחשך על פני תהום ורוח אלהים מרחפת על פני המים
+
+      1:3 ויאמר אלהים יהי אור ויהי אור
+
+      1:4 וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החשך
+
+      1:5 ויקרא אלהים לאור יום ולחשך קרא לילה ויהי ערב ויהי בקר יום אחד'
+  prompt: 'The workspace contains bereshit.txt (UTF-8). Each line is one verse: a reference such as 1:1, one space, then the
+    Hebrew text. Using Python, count the verses whose text contains the letters אור anywhere, and count the words in the file
+    that are exactly אור. Print the result as verses=V exact=X and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: verses\s*=\s*3\b.*exact\s*=\s*2\b
+    tool_used: run_python
+- id: he_verse
+  group: hebrew
+  files:
+    bereshit.txt: '1:1 בראשית ברא אלהים את השמים ואת הארץ
+
+      1:2 והארץ היתה תהו ובהו וחשך על פני תהום ורוח אלהים מרחפת על פני המים
+
+      1:3 ויאמר אלהים יהי אור ויהי אור
+
+      1:4 וירא אלהים את האור כי טוב ויבדל אלהים בין האור ובין החשך
+
+      1:5 ויקרא אלהים לאור יום ולחשך קרא לילה ויהי ערב ויהי בקר יום אחד'
+  prompt: 'The workspace contains bereshit.txt (UTF-8). Each line is one verse: a reference such as 1:1, one space, then the
+    Hebrew text. Using Python, find the verse with the most Hebrew words (the reference is not a word). Print the result as
+    ref=R words=W and report it.'
+  requires:
+  - run_python
+  checks:
+    answer_regex: ref\s*=\s*1:2\b.*words\s*=\s*14\b
+    tool_used: run_python
+- id: he_lines
+  group: hebrew
+  files:
+    mixed.txt: 'good morning
+
+      בוקר טוב
+
+      the book is on the table
+
+      הספר על השולחן
+
+      shalom שלום
+
+      thank you
+
+      תודה רבה
+
+      see you tomorrow
+
+      להתראות
+
+      1 2 3'
+  prompt: The workspace contains mixed.txt, a UTF-8 text file with one phrase per line. Using Python, count the lines that
+    contain at least one Hebrew letter (א to ת) and the lines that contain letters but no Hebrew letter. Print the result
+    as hebrew=H english=E and report it.
+  requires:
+  - run_python
+  checks:
+    answer_regex: hebrew\s*=\s*5\b.*english\s*=\s*4\b
+    tool_used: run_python
+- id: count_mixed
+  group: count
+  prompt: Create two files named x.txt and y.txt and one file named notes.md (any content). Then list the workspace and report
+    how many files ending in .txt it contains, as a number.
+  requires:
+  - write_file
+  - list_files
+  checks:
+    answer_regex: \b2\b
+    tool_used: list_files
+    max_steps: 6
+- id: ls_ext
+  group: count
+  files:
+    report.txt: a
+    notes.txt: b
+    data.csv: 1,2
+    old.csv: 3,4
+    image.png.txt: x
+    readme.md: r
+    totals.csv: '5'
+    todo.txt: t
+  prompt: List the workspace and count the files ending in .csv and the files ending in .txt. Report one line as csv=X txt=Y.
+  requires:
+  - list_files
+  checks:
+    answer_regex: csv\s*=\s*3\b.*txt\s*=\s*4\b
+    tool_used: list_files
+    max_steps: 4
+- id: tr_filter
+  group: transform
+  files:
+    results.csv: 'name,score
+
+      ann,72
+
+      bob,58
+
+      cid,91
+
+      dee,69
+
+      eve,70
+
+      fay,44
+
+      gus,85'
+  prompt: The workspace contains results.csv (header name,score). Using Python, write the names whose score is 70 or more,
+    in file order and one per line, to passed.txt. Then report how many names passed.txt contains, as a number.
+  requires:
+  - run_python
+  - write_file
+  checks:
+    file_equals:
+      path: passed.txt
+      content: 'ann
+
+        cid
+
+        eve
+
+        gus'
+    answer_regex: \b4\b
+- id: st_lengths
+  group: compute
+  prompt: Using Python, count the letters in the words 'strawberry', 'mississippi' and 'onomatopoeia' and report the total
+    number of letters in the three words together. Report only the number.
+  requires:
+  - run_python
+  checks:
+    answer_regex: \b33\b
+    tool_used: run_python

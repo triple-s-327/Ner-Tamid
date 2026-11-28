@@ -1,0 +1,13 @@
+# ODROID-M2, 16 GB (RK3588S2, 6 TOPS NPU) — RKLLM 1.3.1 via platforms/odroid/rkllm_isa_server.py.
+# Model: Qwen2.5-Coder-3B-Instruct converted to W8A8 .rkllm (parity with testbed and phone).
+# RKLLM has no constrained decoding, so JSON is parsed leniently (structured: none).
+backend:
+  base_url: http://127.0.0.1:8080/v1
+  model: rkllm
+  structured: none
+  timeout_s: 600
+  max_tokens: 768
+evaluator:
+  judge_weight: 0.2
+paths:
+  state_dir: ~/isa/state
