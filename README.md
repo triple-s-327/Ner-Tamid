@@ -4,6 +4,8 @@
 Talmud. Its engine is **ISA (Iterative Self-improving Agent)**: a local LLM agent built on a ReAct loop that improves
 its own prompts through automated, statistically gated evaluation and refinement.
 
+Mission (the owner): in its most simple form, Ner Tamid is to be an AI with strong morals and values.
+
 Ner Tamid is meant to run on any machine. It spreads **only** as voluntary, removable published repositories like this
 one: nothing installs itself, and everything it sets up can be removed.
 
