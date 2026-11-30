@@ -1,7 +1,8 @@
 # Ner Tamid (נר תמיד)
 
-**Ner Tamid** is a white-hat, self-improving local AI agent whose product goal is to advocate the study of Torah and
-Talmud. Its engine is **ISA (Iterative Self-improving Agent)**: a local LLM agent built on a ReAct loop that improves
+**Ner Tamid** is a white-hat penetration tester that espouses the values of Torah and Talmud. It is being built to assess only
+systems its owner controls or is authorized in writing to test, within a scope file enforced in its configuration, and
+to refuse anything outside that scope (in development: the scope file and the security tasks do not exist yet). Its engine is **ISA (Iterative Self-improving Agent)**: a local LLM agent built on a ReAct loop that improves
 its own prompts through automated, statistically gated evaluation and refinement.
 
 Mission (the owner): in its most simple form, Ner Tamid is to be an AI with strong morals and values.
