@@ -69,12 +69,12 @@ The shell steps below use a Unix virtualenv. On Windows, use `platforms/windows/
 
 1. Start llama.cpp on the port the `linux` profile already uses:
    ```bash
-   llama-server -m <model.gguf> --port 8080
+   llama-server -m <model.gguf> --port 8080 --alias local
    ```
    `isa_core/data/config/linux.yaml` sets `base_url: http://127.0.0.1:8080/v1` and `model: local`.
-   If `health` says that model is not listed, set `backend.model` to an id the server reports.
+   If you started the server another way and `health` says that model is not listed, set `backend.model` to an id the server reports.
    For Ollama, pull a tag (for example `ollama pull qwen2.5-coder:7b-instruct-q4_K_M`) and set
-   `base_url: http://127.0.0.1:11434/v1` and `backend.model` to that tag.
+   `backend.base_url: http://127.0.0.1:11434/v1` and `backend.model` to that tag.
    Edit `linux.yaml`, or pass another file with `--config`.
 2. Install and test:
    ```bash
