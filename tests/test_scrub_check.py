@@ -6,10 +6,14 @@ contiguous path, token, or key text. Fixtures live only under tmp_path.
 
 from __future__ import annotations
 
+import importlib.util
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,6 +285,66 @@ def test_commit_msg_binary_is_a_finding(tmp_path: Path) -> None:
     assert "ghp_" not in proc.stdout
 
 
+def _load_scrub_check():
+    name = "scrub_check_under_test"
+    spec = importlib.util.spec_from_file_location(name, SCRIPT)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("cannot load scrub checker")
+    module = importlib.util.module_from_spec(spec)
+    # dataclasses looks up the class module in sys.modules while the file executes.
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _deny_read(self, *args, **kwargs):
+    raise PermissionError("denied")
+
+
+def test_unreadable_file_in_process(tmp_path: Path, monkeypatch, capsys) -> None:
+    """PermissionError on open is a finding on every platform, including root."""
+    token = _ghp(24)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    (tree / "locked.txt").write_text(token + "\n", encoding="utf-8")
+    msg = tmp_path / "commit-msg.txt"
+    msg.write_text(token + "\n", encoding="utf-8")
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    checker = _load_scrub_check()
+    monkeypatch.setattr(checker.Path, "open", _deny_read)
+
+    findings = checker.scan(tree)
+    assert [(item.relpath, item.line, item.rule_id) for item in findings] == [
+        ("locked.txt", 0, "unreadable_file"),
+    ]
+    rendered = "\n".join(item.format() for item in findings)
+    assert "ghp_" not in rendered
+    assert token not in rendered
+
+    capsys.readouterr()
+    assert checker.main([str(tree)]) == 1
+    tree_out = capsys.readouterr().out
+    assert tree_out.splitlines() == ["locked.txt:0: unreadable_file: unreadable file"]
+    assert "ghp_" not in tree_out
+    assert token not in tree_out
+
+    msg_findings = checker.scan(empty, commit_msg_file=msg)
+    rel = Path(os.path.relpath(msg.resolve(), empty.resolve())).as_posix()
+    assert [(item.relpath, item.line, item.rule_id) for item in msg_findings] == [
+        (rel, 0, "unreadable_file"),
+    ]
+    assert checker.main([str(empty), "--commit-msg-file", str(msg)]) == 1
+    msg_out = capsys.readouterr().out
+    assert msg_out.splitlines() == [f"{rel}:0: unreadable_file: unreadable file"]
+    assert "ghp_" not in msg_out
+    assert token not in msg_out
+
+
+@pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="chmod(0) does not block reads on Windows or as root",
+)
 def test_unreadable_file(tmp_path: Path) -> None:
     locked = tmp_path / "locked.txt"
     locked.write_text(_ghp(24) + "\n", encoding="utf-8")
@@ -337,18 +401,22 @@ def test_missing_root_is_usage_error(tmp_path: Path) -> None:
     assert "not a directory" in proc.stderr
 
 
-def _snapshot_tracked(dest: Path) -> None:
+def _git_can_list(root: Path) -> bool:
+    return shutil.which("git") is not None and (root / ".git").exists()
+
+
+def _snapshot_tracked(source: Path, dest: Path) -> None:
     """Copy files git already tracks. Untracked and gitignored paths are omitted."""
     listed = subprocess.run(
         ["git", "ls-files", "-z"],
-        cwd=ROOT,
+        cwd=source,
         capture_output=True,
         check=True,
     )
     for name in listed.stdout.decode("utf-8").split("\0"):
         if not name:
             continue
-        src = ROOT / name
+        src = source / name
         if not src.is_file():
             continue
         target = dest / name
@@ -357,30 +425,47 @@ def _snapshot_tracked(dest: Path) -> None:
 
 
 def test_repo_tree_passes(tmp_path: Path) -> None:
-    """Tracked files stay clean, including isa_core and platforms.
+    """isa_core and platforms stay clean. ROOT itself is only read.
 
-    A gitignored local artifact such as logs/run.log is not part of the root
-    check. Synthetic fixtures live under tmp_path.
+    When git is missing, or this tree has no .git directory, the tracked-file
+    snapshot is skipped and the two package trees are still scanned.
     """
-    ignored = ROOT / "logs" / "run.log"
-    ignored.parent.mkdir(exist_ok=True)
+    core = _run(ROOT / "isa_core")
+    platforms = _run(ROOT / "platforms")
+    assert core.returncode == 0, core.stdout + core.stderr
+    assert platforms.returncode == 0, platforms.stdout + platforms.stderr
+    assert core.stdout == ""
+    assert platforms.stdout == ""
+    if not _git_can_list(ROOT):
+        return
+    snapshot = tmp_path / "tracked"
+    _snapshot_tracked(ROOT, snapshot)
+    proc = _run(snapshot)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert proc.stdout == ""
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
+def test_gitignored_log_excluded_from_snapshot(tmp_path: Path) -> None:
+    repo = tmp_path / "mini"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+    (repo / "keep.txt").write_text("clean\n", encoding="utf-8")
+    (repo / ".gitignore").write_text("logs/\n", encoding="utf-8")
+    ignored = repo / "logs" / "run.log"
+    ignored.parent.mkdir()
     ignored.write_text(_ghp(24) + "\n", encoding="utf-8")
-    try:
-        snapshot = tmp_path / "tracked"
-        _snapshot_tracked(snapshot)
-        proc = _run(snapshot)
-        assert proc.returncode == 0, proc.stdout + proc.stderr
-        assert proc.stdout == ""
-        assert not (snapshot / "logs" / "run.log").exists()
-        core = _run(ROOT / "isa_core")
-        platforms = _run(ROOT / "platforms")
-        assert core.returncode == 0, core.stdout + core.stderr
-        assert platforms.returncode == 0, platforms.stdout + platforms.stderr
-        assert core.stdout == ""
-        assert platforms.stdout == ""
-    finally:
-        ignored.unlink(missing_ok=True)
-        try:
-            ignored.parent.rmdir()
-        except OSError:
-            pass
+    subprocess.run(
+        ["git", "add", "--", "keep.txt", ".gitignore"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+    snapshot = tmp_path / "tracked"
+    _snapshot_tracked(repo, snapshot)
+    assert ignored.is_file()
+    assert not (snapshot / "logs" / "run.log").exists()
+    proc = _run(snapshot)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert proc.stdout == ""
+    assert "ghp_" not in proc.stdout
