@@ -401,18 +401,29 @@ def test_missing_root_is_usage_error(tmp_path: Path) -> None:
     assert "not a directory" in proc.stderr
 
 
+def _git_env() -> dict[str, str]:
+    """Environment for git subprocesses, without inherited GIT_* variables."""
+    return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+
+
+def _git(cwd: Path, *args: str, text: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=text,
+        check=True,
+        env=_git_env(),
+    )
+
+
 def _git_can_list(root: Path) -> bool:
     return shutil.which("git") is not None and (root / ".git").exists()
 
 
 def _snapshot_tracked(source: Path, dest: Path) -> None:
     """Copy files git already tracks. Untracked and gitignored paths are omitted."""
-    listed = subprocess.run(
-        ["git", "ls-files", "-z"],
-        cwd=source,
-        capture_output=True,
-        check=True,
-    )
+    listed = _git(source, "ls-files", "-z", text=False)
     for name in listed.stdout.decode("utf-8").split("\0"):
         if not name:
             continue
@@ -424,48 +435,102 @@ def _snapshot_tracked(source: Path, dest: Path) -> None:
         shutil.copyfile(src, target)
 
 
-def test_repo_tree_passes(tmp_path: Path) -> None:
-    """isa_core and platforms stay clean. ROOT itself is only read.
-
-    When git is missing, or this tree has no .git directory, the tracked-file
-    snapshot is skipped and the two package trees are still scanned.
-    """
-    core = _run(ROOT / "isa_core")
-    platforms = _run(ROOT / "platforms")
-    assert core.returncode == 0, core.stdout + core.stderr
-    assert platforms.returncode == 0, platforms.stdout + platforms.stderr
-    assert core.stdout == ""
-    assert platforms.stdout == ""
-    if not _git_can_list(ROOT):
-        return
-    snapshot = tmp_path / "tracked"
-    _snapshot_tracked(ROOT, snapshot)
-    proc = _run(snapshot)
+def _assert_clean(root: Path) -> None:
+    proc = _run(root)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert proc.stdout == ""
+
+
+def test_repo_tree_passes(tmp_path: Path) -> None:
+    """Tracked package trees stay clean. ROOT itself is only read.
+
+    With git, scan a snapshot of tracked files so ignored files under
+    isa_core or platforms are not part of the check. Without git or .git,
+    scan those two directories in place.
+    """
+    if _git_can_list(ROOT):
+        snapshot = tmp_path / "tracked"
+        _snapshot_tracked(ROOT, snapshot)
+        targets = (snapshot, snapshot / "isa_core", snapshot / "platforms")
+    else:
+        targets = (ROOT / "isa_core", ROOT / "platforms")
+    for target in targets:
+        _assert_clean(target)
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
 def test_gitignored_log_excluded_from_snapshot(tmp_path: Path) -> None:
     repo = tmp_path / "mini"
     repo.mkdir()
-    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+    _git(repo, "init")
     (repo / "keep.txt").write_text("clean\n", encoding="utf-8")
     (repo / ".gitignore").write_text("logs/\n", encoding="utf-8")
     ignored = repo / "logs" / "run.log"
     ignored.parent.mkdir()
     ignored.write_text(_ghp(24) + "\n", encoding="utf-8")
-    subprocess.run(
-        ["git", "add", "--", "keep.txt", ".gitignore"],
-        cwd=repo,
-        check=True,
-        capture_output=True,
-    )
+    _git(repo, "add", "--", "keep.txt", ".gitignore")
     snapshot = tmp_path / "tracked"
     _snapshot_tracked(repo, snapshot)
     assert ignored.is_file()
     assert not (snapshot / "logs" / "run.log").exists()
-    proc = _run(snapshot)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert proc.stdout == ""
-    assert "ghp_" not in proc.stdout
+    _assert_clean(snapshot)
+    assert "ghp_" not in _run(snapshot).stdout
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
+def test_git_calls_leave_foreign_index_unchanged(tmp_path: Path, monkeypatch) -> None:
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    _git(foreign, "init")
+    (foreign / "keep.txt").write_text("clean\n", encoding="utf-8")
+    ignore_path = foreign / ".gitignore"
+    ignore_path.write_text("logs/\n", encoding="utf-8")
+    _git(foreign, "add", "--", "keep.txt", ".gitignore")
+    index_path = foreign / ".git" / "index"
+    index_before = index_path.read_bytes()
+    ignore_before = ignore_path.read_bytes()
+    monkeypatch.setenv("GIT_DIR", os.fspath((foreign / ".git").resolve()))
+    monkeypatch.setenv("GIT_INDEX_FILE", os.fspath(index_path.resolve()))
+
+    repo = tmp_path / "work"
+    repo.mkdir()
+    _git(repo, "init")
+    (repo / "keep.txt").write_text("clean\n", encoding="utf-8")
+    (repo / ".gitignore").write_text("logs/\n", encoding="utf-8")
+    ignored = repo / "logs" / "run.log"
+    ignored.parent.mkdir()
+    ignored.write_text(_ghp(24) + "\n", encoding="utf-8")
+    _git(repo, "add", "--", "keep.txt", ".gitignore")
+    snapshot = tmp_path / "tracked"
+    _snapshot_tracked(repo, snapshot)
+    assert ignored.is_file()
+    assert not (snapshot / "logs" / "run.log").exists()
+    _assert_clean(snapshot)
+
+    assert index_path.read_bytes() == index_before
+    assert ignore_path.read_bytes() == ignore_before
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
+def test_gitignored_package_files_absent_from_snapshot(tmp_path: Path) -> None:
+    repo = tmp_path / "pkg"
+    repo.mkdir()
+    _git(repo, "init")
+    (repo / "isa_core").mkdir()
+    (repo / "platforms").mkdir()
+    (repo / "isa_core" / "ok.py").write_text("print('ok')\n", encoding="utf-8")
+    (repo / "platforms" / "ok.txt").write_text("ok\n", encoding="utf-8")
+    (repo / ".gitignore").write_text("platforms/*.apk\nisa_core/*.log\n", encoding="utf-8")
+    apk = repo / "platforms" / "debug.apk"
+    log_file = repo / "isa_core" / "local.log"
+    apk.write_bytes(b"apk " + _ghp(24).encode("ascii"))
+    log_file.write_text(_ghp(24) + "\n", encoding="utf-8")
+    _git(repo, "add", "--", "isa_core/ok.py", "platforms/ok.txt", ".gitignore")
+    snapshot = tmp_path / "tracked"
+    _snapshot_tracked(repo, snapshot)
+    assert apk.is_file() and log_file.is_file()
+    assert not (snapshot / "platforms" / "debug.apk").exists()
+    assert not (snapshot / "isa_core" / "local.log").exists()
+    for target in (snapshot, snapshot / "isa_core", snapshot / "platforms"):
+        _assert_clean(target)
+        assert "ghp_" not in _run(target).stdout
