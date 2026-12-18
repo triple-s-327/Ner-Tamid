@@ -52,17 +52,23 @@ _WIN_USER_RE = re.compile(
 _UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
 _SESSION_RE = re.compile("/" + "sessions" + r"/\S+")
 _SK_RE = re.compile("sk-" + r"[A-Za-z0-9]{16,}")
+_SK_ANT_RE = re.compile("sk-" + "ant-" + r"[A-Za-z0-9_-]{16,}")
+_SK_PROJ_RE = re.compile("sk-" + "proj-" + r"[A-Za-z0-9_-]{16,}")
 _GHP_RE = re.compile("ghp_" + r"[A-Za-z0-9]{20,}")
+_GITHUB_PAT_RE = re.compile("github" + "_pat_" + r"[A-Za-z0-9_]{20,}")
 _XAI_RE = re.compile("xai-" + r"[A-Za-z0-9]{16,}")
 _PRIVATE_KEY_RE = re.compile(
-    "BEGIN " + "(?:" + "RSA" + "|" + "OPENSSH" + "|" + "EC" + ") PRIVATE KEY"
+    "BEGIN " + "(?:(?:" + "RSA" + "|" + "OPENSSH" + "|" + "EC" + ") )?PRIVATE KEY"
 )
 
 _CONTENT_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("windows_user_path", _WIN_USER_RE, "windows user path"),
     ("container_session_path", _SESSION_RE, "container session path"),
     ("secret_sk", _SK_RE, "api token pattern"),
+    ("secret_sk_ant", _SK_ANT_RE, "api token pattern"),
+    ("secret_sk_proj", _SK_PROJ_RE, "api token pattern"),
     ("secret_ghp", _GHP_RE, "api token pattern"),
+    ("secret_github_pat", _GITHUB_PAT_RE, "api token pattern"),
     ("secret_xai", _XAI_RE, "api token pattern"),
     ("private_key", _PRIVATE_KEY_RE, "private key header"),
 )
