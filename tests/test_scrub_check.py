@@ -51,8 +51,20 @@ def _sk() -> str:
     return "sk-" + ("A" * 16)
 
 
+def _sk_ant() -> str:
+    return "sk-" + "ant-" + ("D" * 12) + "-" + ("E" * 4)
+
+
+def _sk_proj() -> str:
+    return "sk-" + "proj-" + ("F" * 12) + "_" + ("G" * 4)
+
+
 def _ghp(count: int = 20) -> str:
     return "ghp_" + ("b" * count)
+
+
+def _github_pat(count: int = 20) -> str:
+    return "github" + "_pat_" + ("h" * (count - 1)) + "_"
 
 
 def _xai() -> str:
@@ -61,6 +73,24 @@ def _xai() -> str:
 
 def _private_key(kind: str) -> str:
     return "BEGIN " + kind + " PRIVATE KEY"
+
+
+def _pkcs8_private_key() -> str:
+    return "BEGIN " + "PRIVATE KEY"
+
+
+def _n1_tokens() -> tuple[str, str, str, str]:
+    return (_sk_ant(), _sk_proj(), _github_pat(), _pkcs8_private_key())
+
+
+def _assert_n1_output_clean(stdout: str, tokens: tuple[str, ...]) -> None:
+    for token in tokens:
+        assert token not in stdout
+    assert "sk-" + "ant-" not in stdout
+    assert "sk-" + "proj-" not in stdout
+    assert "github" + "_pat_" not in stdout
+    assert "PRIVATE KEY" not in stdout
+    assert "BEGIN" not in stdout
 
 
 def _win(drive: str = "C", folder: str = "Users", sep: str = "\\") -> str:
@@ -534,3 +564,58 @@ def test_gitignored_package_files_absent_from_snapshot(tmp_path: Path) -> None:
     for target in (snapshot, snapshot / "isa_core", snapshot / "platforms"):
         _assert_clean(target)
         assert "ghp_" not in _run(target).stdout
+
+
+def test_n1_secret_patterns(tmp_path: Path) -> None:
+    tokens = _n1_tokens()
+    (tmp_path / "n1.txt").write_text("\n".join(tokens) + "\n", encoding="utf-8")
+    proc = _run(tmp_path)
+    assert proc.returncode == 1
+    assert proc.stdout.splitlines() == [
+        "n1.txt:1: secret_sk_ant: api token pattern",
+        "n1.txt:2: secret_sk_proj: api token pattern",
+        "n1.txt:3: secret_github_pat: api token pattern",
+        "n1.txt:4: private_key: private key header",
+    ]
+    assert len(proc.stdout.splitlines()) == len(tokens)
+    _assert_n1_output_clean(proc.stdout, tokens)
+
+
+def test_n1_commit_msg_file(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "ok.txt").write_text("clean\n", encoding="utf-8")
+    tokens = _n1_tokens()
+    msg = tmp_path / "COMMIT_EDITMSG"
+    msg.write_text("\n".join(tokens) + "\n", encoding="utf-8")
+    proc = _run(repo, "--commit-msg-file", str(msg))
+    assert proc.returncode == 1
+    assert proc.stdout.splitlines() == [
+        "../COMMIT_EDITMSG:1: secret_sk_ant: api token pattern",
+        "../COMMIT_EDITMSG:2: secret_sk_proj: api token pattern",
+        "../COMMIT_EDITMSG:3: secret_github_pat: api token pattern",
+        "../COMMIT_EDITMSG:4: private_key: private key header",
+    ]
+    assert len(proc.stdout.splitlines()) == len(tokens)
+    _assert_n1_output_clean(proc.stdout, tokens)
+
+
+def test_n1_sk_shapes_do_not_double_fire(tmp_path: Path) -> None:
+    classic = _sk()
+    ant = _sk_ant()
+    proj = _sk_proj()
+    (tmp_path / "mixed.txt").write_text(
+        "\n".join([classic, ant, proj]) + "\n",
+        encoding="utf-8",
+    )
+    proc = _run(tmp_path)
+    assert proc.returncode == 1
+    assert proc.stdout.splitlines() == [
+        "mixed.txt:1: secret_sk: api token pattern",
+        "mixed.txt:2: secret_sk_ant: api token pattern",
+        "mixed.txt:3: secret_sk_proj: api token pattern",
+    ]
+    assert classic not in proc.stdout
+    assert ant not in proc.stdout
+    assert proj not in proc.stdout
+    assert "sk-" not in proc.stdout
