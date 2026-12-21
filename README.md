@@ -95,8 +95,7 @@ The shell steps below use a Unix virtualenv. On Windows, use `platforms/windows/
 
 Windows: see `platforms/windows/README.md` (`setup-testbed.ps1`, optional unattended job runner).
 Android: see `platforms/android/README.md` (Kivy/Buildozer APK). ODROID: see `platforms/odroid/README.md`.
-The Android guide still names the original machine's folders and an APK file that is not in this repository.
-The ODROID guide still says every platform uses the 3B model; `windows-testbed` is the 14B tag and `windows-p4200` is the 7B.
+This repository does not ship an Android APK; build it from `platforms/android/`. The Android and ODROID profiles use the 3B model; `windows-testbed` is the 14B tag and `windows-p4200` is the 7B.
 
 ## Commands
 
