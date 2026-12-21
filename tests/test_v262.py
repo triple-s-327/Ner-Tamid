@@ -111,7 +111,7 @@ def test_powershell_runner_probe_parity(tmp_path):
         pytest.skip("no PowerShell")
     src = Path(__file__).resolve().parents[1] / "platforms" / "windows" / "isa-runner.ps1"
     body = src.read_text(encoding="utf-8")
-    assert '$RunnerVersion = "1.9.2"' in body
+    assert '$RunnerVersion = "1.9.3"' in body
     fn = body[body.index("function Get-JobArgs"):body.index("function Complete-Job")]
     script = fn + "\n" + "\n".join(
         f"$r = Test-Job (ConvertFrom-Json '{json.dumps({'id': 'j', 'cmd': 'eval', 'args': a})}'); "
