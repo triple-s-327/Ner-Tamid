@@ -62,7 +62,7 @@ def test_autopilot_respects_max_runs_and_reports_promotion(tmp_path):
     done = sorted(p.name for p in (rd / "done").glob("*.json"))
     assert len(done) == 4 and done[0].endswith("-001-a-iterate.json") and done[3].endswith("-002-b-export.json")
     d = _digest(rd)
-    assert d["runner_version"] == "1.9.2" and d["autopilot"].startswith("on (2/2")
+    assert d["runner_version"] == "1.9.3" and d["autopilot"].startswith("on (2/2")
     it = [j for j in d["jobs"] if j["cmd"] == "iterate"]
     assert it[0]["args"] == "-n 7" and "noise" not in it[0]["lines"]
     assert it[0]["lines"][-1].startswith("clean cycles:")

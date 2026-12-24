@@ -1,0 +1,79 @@
+# Offline CI for the public repository.
+# Push/PR: scrub gate, syntax/lint, and the fast pytest subset.
+# workflow_dispatch: same fast checks, plus the full pytest suite.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scrub:
+    name: OPSEC scrub
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run public-repo scrub checker
+        run: python3 tools/scrub_check.py .
+
+  fast:
+    name: Fast offline checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and test extras
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e ".[dev,web]"
+          python3 -m pip install flask
+      - name: Syntax check
+        run: python3 -m compileall -q isa_core platforms tests tools
+      - name: Lint production modules
+        run: python3 -m pyflakes isa_core platforms tools
+      - name: Fast pytest
+        # Full `python3 -m pytest -q` stays valid and still collects every test.
+        # The deselected node ids in .github/slow-tests.txt are the CPU-heavy
+        # train-suite / iterate / drill / missing-backend CLI cases.
+        run: |
+          args=()
+          while IFS= read -r id || [ -n "$id" ]; do
+            case "$id" in
+              ''|\#*) continue ;;
+            esac
+            args+=(--deselect "$id")
+          done < .github/slow-tests.txt
+          python3 -m pytest -q "${args[@]}"
+
+  full:
+    name: Full pytest suite
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and test extras
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e ".[dev,web]"
+          python3 -m pip install flask
+      - name: Full pytest
+        run: python3 -m pytest -q
